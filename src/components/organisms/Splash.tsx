@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Footer } from "@/components/atoms/Footer";
-import { Loader } from "@/components/atoms/Loader";
 
 export function Splash({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    const leave = setTimeout(() => setLeaving(true), 2400);
-    const done = setTimeout(onDone, 3600);
+    const leave = setTimeout(() => setLeaving(true), 1600);
+    const done = setTimeout(onDone, 2100);
     return () => {
       clearTimeout(leave);
       clearTimeout(done);
@@ -22,7 +21,10 @@ export function Splash({ onDone }: { onDone: () => void }) {
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <Loader size={260} />
+      <div className="loader">
+        <span>8ar9in ?</span>
+        <span>8ar9in ?</span>
+      </div>
 
       <div className="absolute bottom-0 left-0 right-0">
         <Footer />
