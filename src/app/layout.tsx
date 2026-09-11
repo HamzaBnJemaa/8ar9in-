@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import "./globals.css";
+import { RootClient } from "@/components/organisms/RootClient";
 
 // One family for everything — Montserrat. Big/primary text uses its
 // heaviest weights (font-black/font-bold utility classes), small/
@@ -25,7 +26,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className={`${montserrat.variable} font-body antialiased`}>{children}</body>
+      <body className={`${montserrat.variable} font-body antialiased`}>
+        <RootClient>{children}</RootClient>
+      </body>
     </html>
   );
 }

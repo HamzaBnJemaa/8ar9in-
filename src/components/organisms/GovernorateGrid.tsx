@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Region } from "@/types";
+import { useRegionStats } from "@/hooks/useRegionStats";
 
 export function GovernorateGrid({ regions }: { regions: Region[] }) {
+  const { counts } = useRegionStats();
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {regions.map((region) => (
@@ -14,7 +16,7 @@ export function GovernorateGrid({ regions }: { regions: Region[] }) {
             {region.name}
           </p>
           <p className="mt-1.5 font-body text-[11px] text-storm-mist">
-            {region.cities.length} villes
+            {counts[region.slug] ?? 0} déclarées (24h)
           </p>
         </Link>
       ))}
