@@ -1,11 +1,11 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { CityReport, ReportTag } from "@/types";
 import { getReportCooldownRemainingMs, useCityReports } from "@/hooks/useCityReports";
 import { timeAgo } from "@/lib/stats";
 import { TranslationKey, useLanguage } from "@/lib/i18n";
-import { ImageIcon, ThumbsUpIcon, XIcon } from "@/components/atoms/Icons";
+import { ThumbsUpIcon } from "@/components/atoms/Icons";
 
 const MAX_REPORT_LENGTH = 500;
 
@@ -23,13 +23,10 @@ export function CityReportPanel({ citySlug, cityName }: { citySlug: string; city
   const { locale, t } = useLanguage();
   const [message, setMessage] = useState("");
   const [selectedTag, setSelectedTag] = useState<ReportTag | null>(null);
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
   const [cooldownSec, setCooldownSec] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [posted, setPosted] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const sync = () => setCooldownSec(Math.ceil(getReportCooldownRemainingMs() / 1000));
@@ -37,27 +34,6 @@ export function CityReportPanel({ citySlug, cityName }: { citySlug: string; city
     const id = window.setInterval(sync, 1000);
     return () => window.clearInterval(id);
   }, [posted]);
-
-  useEffect(() => {
-    return () => {
-      if (photoPreview) URL.revokeObjectURL(photoPreview);
-    };
-  }, [photoPreview]);
-
-  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (photoPreview) URL.revokeObjectURL(photoPreview);
-    setPhotoFile(file);
-    setPhotoPreview(URL.createObjectURL(file));
-  }
-
-  function clearPhoto() {
-    if (photoPreview) URL.revokeObjectURL(photoPreview);
-    setPhotoFile(null);
-    setPhotoPreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -77,11 +53,10 @@ export function CityReportPanel({ citySlug, cityName }: { citySlug: string; city
 
     setSubmitting(true);
     setPosted(false);
-    const result = await submit(trimmedMessage, { tag: selectedTag, photoFile });
-    if (result.ok) {
+    const ok = await submit(trimmedMessage, { tag: selectedTag });
+    if (ok) {
       setMessage("");
       setSelectedTag(null);
-      clearPhoto();
       setPosted(true);
     }
     setSubmitting(false);
@@ -172,52 +147,13 @@ export function CityReportPanel({ citySlug, cityName }: { citySlug: string; city
               maxLength={MAX_REPORT_LENGTH}
               rows={3}
               placeholder={t("reportPlaceholder")}
-              className="min-h-[88px] w-full resize-none rounded-2xl border border-white/[0.1] bg-storm-bg/65 px-3.5 py-3 font-body text-base leading-relaxed text-white outline-none transition placeholder:text-sm placeholder:text-storm-fog focus:border-electric focus:ring-2 focus:ring-electric/20 sm:px-4 sm:text-sm xl:min-h-[96px]"
+              className="min-h-[88px] w-full resize-none rounded-2xl border border-white/[0.1] bg-storm-bg/65 px-3.5 py-3 font-body text-base leading-relaxed text-white outline-none transition placeholder:text-sm placeholder:text-storm-fog focus:border-electric focus:ring-2 focus:ring-electric/20 sm:px-4 sm:text-sm xl:min-h-[110px]"
             />
 
-            {photoPreview && (
-              <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/[0.1] bg-storm-bg/50 p-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photoPreview}
-                  alt=""
-                  className="h-12 w-12 rounded-lg object-cover"
-                />
-                <span className="flex-1 truncate font-body text-[11px] text-storm-mist">
-                  {photoFile?.name}
-                </span>
-                <button
-                  type="button"
-                  onClick={clearPhoto}
-                  aria-label={t("removePhoto")}
-                  className="rounded-full p-1 text-storm-mist hover:text-white"
-                >
-                  <XIcon className="h-4 w-4" />
-                </button>
-              </div>
-            )}
-
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className={`font-body text-[11px] tabular-nums transition-colors ${counterTone}`}>
-                  {message.length}/{MAX_REPORT_LENGTH} {t("characters")}
-                </span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  id={`photo-${citySlug}`}
-                />
-                <label
-                  htmlFor={`photo-${citySlug}`}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 font-body text-[10px] font-medium text-storm-mist transition hover:border-electric/35 hover:text-white"
-                >
-                  <ImageIcon className="h-3.5 w-3.5" />
-                  <span>{t("addPhoto")}</span>
-                </label>
-              </div>
+            <div className="mt-2.5 flex items-center justify-between gap-3">
+              <span className={`font-body text-[11px] tabular-nums transition-colors ${counterTone}`}>
+                {message.length}/{MAX_REPORT_LENGTH} {t("characters")}
+              </span>
               <button
                 type="submit"
                 disabled={!message.trim() || submitting || cooldownSec > 0}
@@ -279,21 +215,6 @@ export function CityReportPanel({ citySlug, cityName }: { citySlug: string; city
                     <p dir="auto" className="whitespace-pre-wrap break-words font-body text-sm leading-relaxed text-white">
                       {report.message}
                     </p>
-                    {report.photo_url && (
-                      <a
-                        href={report.photo_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2.5 block overflow-hidden rounded-xl border border-white/[0.08]"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={report.photo_url}
-                          alt=""
-                          className="max-h-48 w-full object-cover transition hover:scale-[1.02]"
-                        />
-                      </a>
-                    )}
                     <div className="mt-2.5 flex items-center justify-between gap-2">
                       <p className="flex items-center gap-1.5 font-body text-[10px] text-storm-fog">
                         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-electric/60" />

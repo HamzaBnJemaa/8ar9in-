@@ -28,7 +28,7 @@ export function DashboardTemplate() {
   const [requestOpen, setRequestOpen] = useState(false);
 
   const { citiesReporting } = useOverallStats();
-  const { regionSummaries, alerts } = useLiveOverview();
+  const { summaries, regionSummaries, alerts } = useLiveOverview();
   const { favorites } = useFavorites();
   const { locale, t } = useLanguage();
 
@@ -168,7 +168,11 @@ export function DashboardTemplate() {
 
             <LiveAlertsStrip alerts={alerts} />
 
-            <TunisiaMap regions={REGIONS} regionSummaries={regionSummaries} />
+            <TunisiaMap
+              regions={REGIONS}
+              regionSummaries={regionSummaries}
+              summaries={summaries}
+            />
 
             <section>
               <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">

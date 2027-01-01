@@ -72,14 +72,14 @@ the search bar switches to a flat, cross-governorate city search instead.
 - **Accent- & variant-insensitive search**, **nearest-city geolocation**, and **filter/sort controls** inside every governorate page
 - **Open-Meteo live weather overlay** (temperature, rainfall, wind speed) on city pages
 - **24h evolution timeline** chart + vote confidence indicators (`Faible`, `Moyen`, `Fiable`)
-- **Enhanced community reports** with optional tags, "+1 Confirmé" upvotes (via `confirm_city_report` RPC), optional compressed photo uploads (requires public Supabase Storage bucket `report-photos`), honeypot field, and 30s client cooldown
+- **Enhanced community reports** with optional tags, "+1 Confirmé" upvotes (via `confirm_city_report` RPC), honeypot field, and 30s client cooldown
 - **WhatsApp-ready Share button** & downloadable PNG status card on every city page
 - **Collapsible emergency numbers bar** (`198`, `197`, `190`, STEG, SONEDE)
-- **Missing city/neighborhood request modal** writing to `city_requests`
+- **Missing city/neighborhood request modal** emailing suggestions to `hamzarettila@gmail.com` (via FormSubmit, with `mailto:` fallback and optional `city_requests` backup log)
 - **Installable PWA** (`public/manifest.json` + `public/sw.js`)
 - **Realtime `INSERT` & `UPDATE` subscriptions** for live updates across tabs
 
-> Note: Rerun `supabase/schema.sql` in your Supabase SQL editor to enable report tags, confirmations (`confirm_city_report` RPC), photo URLs, and `city_requests`. Photo uploads also require creating a public `report-photos` Storage bucket and enabling its policies (commented in `supabase/schema.sql`). The app gracefully falls back if those migrations haven't been run yet.
+> Note: Rerun `supabase/schema.sql` in your Supabase SQL editor to enable report tags, confirmations (`confirm_city_report` RPC), and `city_requests`. The app gracefully falls back if those migrations haven't been run yet.
 
 ## The four poll categories
 

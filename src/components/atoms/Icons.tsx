@@ -165,16 +165,6 @@ export function AlertIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-export function ImageIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className}>
-      <rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.7" />
-      <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" />
-      <path d="m21 15.5-5-5-7.5 7.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export function ThumbsUpIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className}>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Region } from "@/types";
 import { useLiveOverview } from "@/hooks/useLiveOverview";
 import { CityCard } from "@/components/molecules/CityCard";
+import { StormSelect } from "@/components/molecules/StormSelect";
 import { ArrowLeftIcon } from "@/components/atoms/Icons";
 import { RainOverlay } from "@/components/atoms/RainOverlay";
 import { Footer } from "@/components/atoms/Footer";
@@ -117,19 +118,20 @@ export function RegionTemplate({ region }: { region: Region }) {
             })}
           </div>
 
-          <label className="inline-flex shrink-0 items-center gap-2 font-body text-[11px] text-storm-mist">
-            <span>{t("sortLabel")}</span>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              className="rounded-full border border-white/[0.1] bg-storm-surface/80 px-3 py-1.5 font-body text-[11px] font-semibold text-white outline-none focus:border-electric"
-            >
-              <option value="default" className="bg-storm-bg text-white">{t("sortDefault")}</option>
-              <option value="reports" className="bg-storm-bg text-white">{t("sortReports")}</option>
-              <option value="recent" className="bg-storm-bg text-white">{t("sortRecent")}</option>
-              <option value="severity" className="bg-storm-bg text-white">{t("sortSeverity")}</option>
-            </select>
-          </label>
+          <StormSelect
+            size="sm"
+            align="end"
+            prefix={`${t("sortLabel")}:`}
+            ariaLabel={t("sortLabel")}
+            value={sort}
+            onChange={(val) => setSort(val as SortKey)}
+            options={[
+              { value: "default", label: t("sortDefault") },
+              { value: "reports", label: t("sortReports") },
+              { value: "recent", label: t("sortRecent") },
+              { value: "severity", label: t("sortSeverity") },
+            ]}
+          />
         </div>
 
         {visibleCities.length === 0 ? (

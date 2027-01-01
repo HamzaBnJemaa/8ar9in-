@@ -76,7 +76,6 @@ export interface CityReport {
   created_at: string;
   tag?: ReportTag | null;
   confirmations?: number;
-  photo_url?: string | null;
 }
 
 export interface CityLiveSummary {

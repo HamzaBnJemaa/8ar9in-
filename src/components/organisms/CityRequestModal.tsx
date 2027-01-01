@@ -5,7 +5,11 @@ import { REGIONS } from "@/lib/cities";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n";
 import { localizePlaceName } from "@/lib/placeNames";
+import { StormSelect } from "@/components/molecules/StormSelect";
 import { XIcon } from "@/components/atoms/Icons";
+
+const SUGGESTION_EMAIL = "hamzarettila@gmail.com";
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${SUGGESTION_EMAIL}`;
 
 export function CityRequestModal({
   open,
@@ -31,26 +35,58 @@ export function CityRequestModal({
 
   if (!open) return null;
 
+  const trimmedCity = cityName.trim();
+  const mailtoSubject = encodeURIComponent(`[8ar9in] Quartier manquant : ${trimmedCity || "..."} (${regionName})`);
+  const mailtoBody = encodeURIComponent(
+    `Gouvernorat : ${regionName}\nVille / Quartier : ${trimmedCity || "..."}\n`
+  );
+  const mailtoHref = `mailto:${SUGGESTION_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trimmed = cityName.trim();
-    if (trimmed.length < 2 || submitting) return;
+    if (trimmedCity.length < 2 || submitting) return;
 
     setSubmitting(true);
     setStatus("idle");
 
-    const { error } = await supabase
-      .from("city_requests")
-      .insert({ region_name: regionName, city_name: trimmed });
+    try {
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: `[8ar9in] Quartier manquant : ${trimmedCity} (${regionName})`,
+          _template: "table",
+          _captcha: "false",
+          Gouvernorat: regionName,
+          "Ville / Quartier": trimmedCity,
+        }),
+      });
 
-    setSubmitting(false);
-    if (error) {
+      const data = await response.json().catch(() => null);
+      const ok = response.ok && (data?.success === "true" || data?.success === true || !data?.message);
+
+      if (!ok) {
+        setStatus("error");
+        setSubmitting(false);
+        return;
+      }
+
+      // Best-effort backup log in Supabase if city_requests table exists.
+      void supabase
+        .from("city_requests")
+        .insert({ region_name: regionName, city_name: trimmedCity })
+        .then(() => undefined, () => undefined);
+
+      setStatus("success");
+      setCityName("");
+    } catch {
       setStatus("error");
-      return;
+    } finally {
+      setSubmitting(false);
     }
-
-    setStatus("success");
-    setCityName("");
   }
 
   return (
@@ -86,21 +122,21 @@ export function CityRequestModal({
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label htmlFor="req-region" className="mb-1 block font-body text-[11px] font-semibold text-storm-mist">
+            <span className="mb-1.5 block font-body text-[11px] font-semibold text-storm-mist">
               {t("requestRegionLabel")}
-            </label>
-            <select
-              id="req-region"
+            </span>
+            <StormSelect
               value={regionName}
-              onChange={(e) => setRegionName(e.target.value)}
-              className="w-full rounded-xl border border-white/[0.12] bg-storm-bg/75 px-3 py-2.5 font-body text-sm text-white outline-none focus:border-electric"
-            >
-              {REGIONS.map((region) => (
-                <option key={region.slug} value={region.name} className="bg-storm-bg text-white">
-                  {localizePlaceName(region.name, locale)}
-                </option>
-              ))}
-            </select>
+              onChange={setRegionName}
+              searchable
+              ariaLabel={t("requestRegionLabel")}
+              searchPlaceholder={t("searchGovernoratePlaceholder")}
+              options={REGIONS.map((region) => ({
+                value: region.name,
+                label: localizePlaceName(region.name, locale),
+                meta: `${region.cities.length}`,
+              }))}
+            />
           </div>
 
           <div>
@@ -125,7 +161,15 @@ export function CityRequestModal({
             <p className="font-body text-xs font-medium text-safe">{t("requestSuccess")}</p>
           )}
           {status === "error" && (
-            <p className="font-body text-xs font-medium text-danger">{t("requestError")}</p>
+            <div className="space-y-1.5 font-body text-xs">
+              <p className="font-medium text-danger">{t("requestError")}</p>
+              <a
+                href={mailtoHref}
+                className="inline-block font-semibold text-electric-soft underline underline-offset-2 hover:text-white"
+              >
+                {t("requestMailFallback", { email: SUGGESTION_EMAIL })}
+              </a>
+            </div>
           )}
 
           <div className="flex items-center justify-end gap-2 pt-1">
@@ -138,7 +182,7 @@ export function CityRequestModal({
             </button>
             <button
               type="submit"
-              disabled={submitting || cityName.trim().length < 2}
+              disabled={submitting || trimmedCity.length < 2}
               className="rounded-xl bg-electric px-4 py-2 font-body text-xs font-bold text-storm-bg transition hover:bg-electric-soft disabled:cursor-not-allowed disabled:opacity-40"
             >
               {submitting ? t("publishing") : t("requestSubmit")}
