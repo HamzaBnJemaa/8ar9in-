@@ -65,6 +65,24 @@ html[dir="rtl"] .text-right {
   border-radius: 999px;
 }
 
+.storm-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #264873 transparent;
+}
+.storm-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.storm-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.storm-scroll::-webkit-scrollbar-thumb {
+  background: rgba(38, 72, 115, 0.85);
+  border-radius: 999px;
+}
+.storm-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(77, 163, 255, 0.55);
+}
+
 /* Syncopate ships wide-tracked by design at display sizes — no extra
    letter-spacing override needed here, unlike a condensed geometric face. */
 

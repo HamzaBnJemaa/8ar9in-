@@ -8,6 +8,7 @@ import { timeAgo } from "@/lib/stats";
 import { optionCopy, useLanguage } from "@/lib/i18n";
 
 interface VotePanelProps<T extends string> {
+  id?: string;
   icon: ReactNode;
   title: string;
   subtitle: string;
@@ -19,6 +20,7 @@ interface VotePanelProps<T extends string> {
 }
 
 export function VotePanel<T extends string>({
+  id,
   icon,
   title,
   subtitle,
@@ -52,14 +54,21 @@ export function VotePanel<T extends string>({
   const locked = myValue !== null && editableInMs > 0;
 
   return (
-    <div className="rounded-2xl border border-storm-border bg-storm-surface/60 p-5">
-      <div className="mb-1 flex items-center gap-2 text-electric">
-        {icon}
-        <h3 className="font-display font-bold text-lg text-white">{title}</h3>
+    <section
+      id={id}
+      className="flex h-full scroll-mt-6 flex-col rounded-3xl border border-white/[0.09] bg-gradient-to-br from-storm-surface/90 to-storm-bg/75 p-4 shadow-card transition-colors duration-200 hover:border-white/[0.15] sm:p-5"
+    >
+      <div className="mb-4 flex items-center gap-2.5">
+        <span className="shrink-0 text-electric">
+          {icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-base font-bold leading-snug text-white sm:text-lg">{title}</h3>
+          <p className="mt-0.5 font-body text-xs leading-snug text-storm-mist">{subtitle}</p>
+        </div>
       </div>
-      <p className="mb-4 font-body text-xs text-storm-mist">{subtitle}</p>
 
-      <div className="space-y-2.5">
+      <div className="flex flex-1 flex-col gap-2.5">
         {options.map((opt) => (
           <VoteOption
             key={opt.value}
@@ -72,14 +81,14 @@ export function VotePanel<T extends string>({
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="font-body text-[11px] text-storm-fog">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/[0.06] pt-3">
+        <span className="font-body text-[11px] leading-snug text-storm-fog">
           {stats?.total
             ? `${t(stats.total === 1 ? "voteOne" : "voteMany", { count: stats.total })} · ${t("updated", { time: timeAgo(stats.lastVoteAt, locale) })}`
             : t("noVotes24h")}
         </span>
         {myValue && !error && (
-          <span className="whitespace-nowrap font-body text-[11px] text-electric">
+          <span className="whitespace-nowrap font-body text-[11px] font-medium text-electric">
             {locked
               ? t("editableIn", { minutes: Math.max(1, Math.ceil(editableInMs / 60000)) })
               : t("editableNow")}
@@ -87,6 +96,6 @@ export function VotePanel<T extends string>({
         )}
       </div>
       {error && <p className="mt-2 font-body text-[11px] text-danger">{t(error.key, "minutes" in error ? { minutes: error.minutes } : {})}</p>}
-    </div>
+    </section>
   );
 }

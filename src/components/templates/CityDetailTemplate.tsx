@@ -5,13 +5,14 @@ import { City } from "@/types";
 import { useCityStats } from "@/hooks/useCityStats";
 import { VotePanel } from "@/components/organisms/VotePanel";
 import { RainOverlay } from "@/components/atoms/RainOverlay";
-import { ArrowLeftIcon, DropletIcon, WaveIcon, BoltIcon, TapIcon, PinIcon } from "@/components/atoms/Icons";
+import { ArrowLeftIcon, DropletIcon, WaveIcon, BoltIcon, TapIcon, PinIcon, ChevronDownIcon } from "@/components/atoms/Icons";
 import { CATEGORY_META } from "@/lib/categories";
 import { Badge } from "@/components/atoms/Badge";
 import { Footer } from "@/components/atoms/Footer";
 import { CityReportPanel } from "@/components/organisms/CityReportPanel";
 import { categoryCopy, LanguageSwitcher, optionCopy, useLanguage } from "@/lib/i18n";
 import { localizePlaceName } from "@/lib/placeNames";
+import { timeAgo } from "@/lib/stats";
 
 export function CityDetailTemplate({ city }: { city: City }) {
   const { stats, refetch } = useCityStats(city.slug);
@@ -21,16 +22,29 @@ export function CityDetailTemplate({ city }: { city: City }) {
   const floodTone =
     floodLeading === "8ro9na" ? "danger" : floodLeading === "rodbelek" ? "caution" : "safe";
   const floodOption = CATEGORY_META.flood.options.find((o) => o.value === floodLeading);
-  const floodLabel = floodOption
-    ? optionCopy(floodOption.value, floodOption.label, floodOption.sublabel, locale).label
-    : t("noFloodReport");
+  const floodCopy = floodOption
+    ? optionCopy(floodOption.value, floodOption.label, floodOption.sublabel, locale)
+    : null;
+
+  const totalVotes = stats
+    ? stats.flood.total + stats.rain.total + stats.electricity.total + stats.water.total
+    : 0;
+  const lastVoteAt = [
+    stats?.flood.lastVoteAt,
+    stats?.rain.lastVoteAt,
+    stats?.electricity.lastVoteAt,
+    stats?.water.lastVoteAt,
+  ].reduce<string | null>((latest, current) => {
+    if (!current) return latest;
+    return !latest || new Date(current).getTime() > new Date(latest).getTime() ? current : latest;
+  }, null);
 
   return (
     <div className="min-h-screen bg-storm-gradient pb-16">
-      <header className="relative overflow-hidden bg-header-gradient px-5 pb-7 pt-6 sm:px-8">
-        <RainOverlay intensity="light" className="opacity-50" />
-        <div className="relative mx-auto max-w-3xl xl:max-w-7xl">
-          <div className="mb-6 flex items-center justify-between gap-3">
+      <header className="relative overflow-hidden border-b border-white/[0.06] bg-header-gradient px-4 pb-6 pt-5 sm:px-8 sm:pb-7 sm:pt-6">
+        <RainOverlay intensity="light" className="opacity-45" />
+        <div className="relative mx-auto max-w-5xl xl:max-w-7xl">
+          <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
             <Link
               href="/"
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 font-body text-xs font-medium text-storm-mist transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
@@ -41,74 +55,105 @@ export function CityDetailTemplate({ city }: { city: City }) {
             <LanguageSwitcher />
           </div>
 
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="mb-2 flex items-center gap-1.5 text-storm-mist">
-                <PinIcon className="h-4 w-4" />
-                <span className="font-body text-xs">{localizePlaceName(city.region, locale)}</span>
-              </div>
-              <h1 className="font-display text-4xl font-black tracking-tight text-white sm:text-5xl">{localizePlaceName(city.name, locale)}</h1>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+            <div className="min-w-0">
+              <Link
+                href={`/region/${city.regionSlug}`}
+                className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-body text-[11px] font-medium text-storm-mist transition hover:border-electric/30 hover:text-electric-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+              >
+                <PinIcon className="h-3.5 w-3.5" />
+                <span>{localizePlaceName(city.region, locale)}</span>
+              </Link>
+              <h1 className="font-display text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
+                {localizePlaceName(city.name, locale)}
+              </h1>
             </div>
-            {stats?.flood.hasRecentData ? (
-              <Badge label={floodLabel} tone={floodTone} />
-            ) : (
-              <Badge label={t("noFloodReport")} tone="info" />
-            )}
+
+            <div className="flex flex-wrap items-center gap-2.5 sm:flex-col sm:items-end sm:gap-1.5">
+              {stats?.flood.hasRecentData && floodCopy ? (
+                <Badge label={floodCopy.label} tone={floodTone} />
+              ) : (
+                <Badge label={t("noFloodReport")} tone="info" />
+              )}
+              <span className="font-body text-[11px] tabular-nums text-storm-mist/85">
+                {totalVotes > 0 && lastVoteAt
+                  ? `${t(totalVotes === 1 ? "voteOne" : "voteMany", { count: totalVotes })} · ${t("updated", { time: timeAgo(lastVoteAt, locale) })}`
+                  : t("waitingReport")}
+              </span>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-5 pt-6 sm:px-8 xl:max-w-7xl">
-        <p className="mb-4 font-body text-xs leading-relaxed text-storm-mist xl:max-w-4xl">
-          {t("declarationInstructions")}
-        </p>
+      <main className="mx-auto max-w-5xl px-4 pt-5 sm:px-8 sm:pt-6 xl:max-w-7xl">
+        <div className="mb-4 xl:hidden">
+          <a
+            href="#infos-communaute"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-electric/25 bg-electric/10 px-3.5 py-2 font-body text-xs font-semibold text-electric-soft transition hover:border-electric/45 hover:bg-electric/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+          >
+            <span>{t("communityInfo")}</span>
+            <ChevronDownIcon className="h-3.5 w-3.5" />
+          </a>
+        </div>
 
-        <div className="space-y-4 xl:grid xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-start xl:gap-5 xl:space-y-0">
-          <CityReportPanel citySlug={city.slug} cityName={localizePlaceName(city.name, locale)} />
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
-        <VotePanel
-          icon={<WaveIcon className="h-5 w-5" />}
-          title={categoryCopy("flood", locale)[0]}
-          subtitle={categoryCopy("flood", locale)[1]}
-          citySlug={city.slug}
-          category="flood"
-          options={CATEGORY_META.flood.options}
-          stats={stats?.flood}
-          onVoted={refetch}
-        />
+        {/* Mobile: polls stacked then community info.
+            Tablet (md-lg): 2x2 polls then wide 2-col community info.
+            Laptop (xl+): 2x2 polls beside exact-height scrollable community info panel. */}
+        <div className="space-y-4 sm:space-y-5 xl:grid xl:grid-cols-[minmax(0,1.42fr)_minmax(370px,0.9fr)] xl:items-stretch xl:gap-5 xl:space-y-0">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4">
+            <VotePanel
+              id="poll-flood"
+              icon={<WaveIcon className="h-5 w-5" />}
+              title={categoryCopy("flood", locale)[0]}
+              subtitle={categoryCopy("flood", locale)[1]}
+              citySlug={city.slug}
+              category="flood"
+              options={CATEGORY_META.flood.options}
+              stats={stats?.flood}
+              onVoted={refetch}
+            />
 
-        <VotePanel
-          icon={<DropletIcon className="h-5 w-5" />}
-          title={categoryCopy("rain", locale)[0]}
-          subtitle={categoryCopy("rain", locale)[1]}
-          citySlug={city.slug}
-          category="rain"
-          options={CATEGORY_META.rain.options}
-          stats={stats?.rain}
-          onVoted={refetch}
-        />
+            <VotePanel
+              id="poll-rain"
+              icon={<DropletIcon className="h-5 w-5" />}
+              title={categoryCopy("rain", locale)[0]}
+              subtitle={categoryCopy("rain", locale)[1]}
+              citySlug={city.slug}
+              category="rain"
+              options={CATEGORY_META.rain.options}
+              stats={stats?.rain}
+              onVoted={refetch}
+            />
 
-        <VotePanel
-          icon={<BoltIcon className="h-5 w-5" />}
-          title={categoryCopy("electricity", locale)[0]}
-          subtitle={categoryCopy("electricity", locale)[1]}
-          citySlug={city.slug}
-          category="electricity"
-          options={CATEGORY_META.electricity.options}
-          stats={stats?.electricity}
-          onVoted={refetch}
-        />
+            <VotePanel
+              id="poll-electricity"
+              icon={<BoltIcon className="h-5 w-5" />}
+              title={categoryCopy("electricity", locale)[0]}
+              subtitle={categoryCopy("electricity", locale)[1]}
+              citySlug={city.slug}
+              category="electricity"
+              options={CATEGORY_META.electricity.options}
+              stats={stats?.electricity}
+              onVoted={refetch}
+            />
 
-        <VotePanel
-          icon={<TapIcon className="h-5 w-5" />}
-          title={categoryCopy("water", locale)[0]}
-          subtitle={categoryCopy("water", locale)[1]}
-          citySlug={city.slug}
-          category="water"
-          options={CATEGORY_META.water.options}
-          stats={stats?.water}
-          onVoted={refetch}
-        />
+            <VotePanel
+              id="poll-water"
+              icon={<TapIcon className="h-5 w-5" />}
+              title={categoryCopy("water", locale)[0]}
+              subtitle={categoryCopy("water", locale)[1]}
+              citySlug={city.slug}
+              category="water"
+              options={CATEGORY_META.water.options}
+              stats={stats?.water}
+              onVoted={refetch}
+            />
+          </div>
+
+          <div className="relative xl:min-h-0">
+            <div className="xl:absolute xl:inset-0">
+              <CityReportPanel citySlug={city.slug} cityName={localizePlaceName(city.name, locale)} />
+            </div>
           </div>
         </div>
       </main>
