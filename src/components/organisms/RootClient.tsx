@@ -3,10 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Splash } from "@/components/organisms/Splash";
+import { useLanguage } from "@/lib/i18n";
 
 const SPLASH_KEY = "ar9in-splash-seen";
 
 export function RootClient({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const isFirstRoute = useRef(true);
   const [showSplash, setShowSplash] = useState(false);
@@ -60,7 +62,7 @@ export function RootClient({ children }: { children: React.ReactNode }) {
       {shouldBlock && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-2">
-            <div className="splash-loader" aria-label="loading">
+            <div className="splash-loader" aria-label={t("loading")}>
               <svg viewBox="0 0 500 500" role="img" aria-hidden="true">
                 <g className="arm">
                   <line className="segment" x1="250" y1="250" x2="300" y2="250"></line>
@@ -148,7 +150,7 @@ export function RootClient({ children }: { children: React.ReactNode }) {
               </svg>
             </div>
             <p className="font-body text-sm font-semibold text-white">
-              {isOffline ? "Connexion instable..." : "Chargement..."}
+              {isOffline ? t("unstableConnection") : t("loading")}
             </p>
           </div>
         </div>

@@ -9,7 +9,7 @@ const REPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
 export function useCityReports(citySlug: string) {
   const [reports, setReports] = useState<CityReport[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"reportLoadError" | "reportPostError" | null>(null);
 
   const refetch = useCallback(async () => {
     const since = new Date(Date.now() - REPORT_WINDOW_MS).toISOString();
@@ -21,7 +21,7 @@ export function useCityReports(citySlug: string) {
       .order("created_at", { ascending: false });
 
     if (fetchError) {
-      setError("Impossible de charger les signalements pour le moment.");
+      setError("reportLoadError");
     } else {
       setError(null);
       setReports((data ?? []) as CityReport[]);
@@ -66,7 +66,7 @@ export function useCityReports(citySlug: string) {
         .insert({ city_slug: citySlug, message });
 
       if (insertError) {
-        setError("Votre signalement n’a pas pu être publié. Réessayez.");
+        setError("reportPostError");
         return false;
       }
 

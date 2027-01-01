@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Footer } from "@/components/atoms/Footer";
+import { useLanguage } from "@/lib/i18n";
 
 export function Splash({ onDone }: { onDone: () => void }) {
+  const { t } = useLanguage();
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="splash-loader" aria-label="loading">
+      <div className="splash-loader" aria-label={t("loading")}>
         <svg viewBox="0 0 500 500" role="img" aria-hidden="true">
           <g className="arm">
             <line className="segment" x1="250" y1="250" x2="300" y2="250"></line>

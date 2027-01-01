@@ -5,6 +5,7 @@ import { CategoryOption, PollCategory, VoteCounts } from "@/types";
 import { VoteOption } from "@/components/molecules/VoteOption";
 import { useVote, getMyVote, msUntilEditable } from "@/hooks/useVote";
 import { timeAgo } from "@/lib/stats";
+import { optionCopy, useLanguage } from "@/lib/i18n";
 
 interface VotePanelProps<T extends string> {
   icon: ReactNode;
@@ -28,6 +29,7 @@ export function VotePanel<T extends string>({
   onVoted,
 }: VotePanelProps<T>) {
   const { vote, submitting, error } = useVote();
+  const { locale, t } = useLanguage();
   const [myValue, setMyValue] = useState<T | null>(null);
   const [editableInMs, setEditableInMs] = useState(0);
 
@@ -61,7 +63,7 @@ export function VotePanel<T extends string>({
         {options.map((opt) => (
           <VoteOption
             key={opt.value}
-            option={opt}
+            option={{ ...opt, ...optionCopy(opt.value, opt.label, opt.sublabel, locale) }}
             percentage={stats?.hasRecentData ? stats.percentages[opt.value] : 0}
             selected={myValue === opt.value}
             disabled={locked && myValue !== opt.value}
@@ -73,16 +75,18 @@ export function VotePanel<T extends string>({
       <div className="mt-3 flex items-center justify-between gap-3">
         <span className="font-body text-[11px] text-storm-fog">
           {stats?.total
-            ? `${stats.total} signalements · mis à jour ${timeAgo(stats.lastVoteAt)}`
-            : "aucun signalement depuis 24h"}
+            ? `${t(stats.total === 1 ? "voteOne" : "voteMany", { count: stats.total })} · ${t("updated", { time: timeAgo(stats.lastVoteAt, locale) })}`
+            : t("noVotes24h")}
         </span>
         {myValue && !error && (
           <span className="whitespace-nowrap font-body text-[11px] text-electric">
-            {locked ? `modifiable dans ${Math.max(1, Math.ceil(editableInMs / 60000))} min` : "modifiable maintenant"}
+            {locked
+              ? t("editableIn", { minutes: Math.max(1, Math.ceil(editableInMs / 60000)) })
+              : t("editableNow")}
           </span>
         )}
       </div>
-      {error && <p className="mt-2 font-body text-[11px] text-danger">{error}</p>}
+      {error && <p className="mt-2 font-body text-[11px] text-danger">{t(error.key, "minutes" in error ? { minutes: error.minutes } : {})}</p>}
     </div>
   );
 }

@@ -46,13 +46,14 @@ export function aggregate<T extends string>(
   };
 }
 
-export function timeAgo(iso: string | null): string {
-  if (!iso) return "aucune donnée";
+export function timeAgo(iso: string | null, locale: "fr" | "ar" = "fr"): string {
+  if (!iso) return locale === "ar" ? "لا توجد بيانات" : "aucune donnée";
   const diffMs = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diffMs / 60000);
-  if (mins < 1) return "à l'instant";
-  if (mins < 60) return `il y a ${mins} min`;
+  if (mins < 1) return locale === "ar" ? "الآن" : "à l'instant";
+  if (mins < 60) return locale === "ar" ? `قبل ${mins} د` : `il y a ${mins} min`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `il y a ${hours} h`;
-  return `il y a ${Math.floor(hours / 24)} j`;
+  if (hours < 24) return locale === "ar" ? `قبل ${hours} س` : `il y a ${hours} h`;
+  const days = Math.floor(hours / 24);
+  return locale === "ar" ? `قبل ${days} ي` : `il y a ${days} j`;
 }

@@ -2,7 +2,9 @@
 
 import { RainOverlay } from "@/components/atoms/RainOverlay";
 import { Logo } from "@/components/atoms/Logo";
+import { CityIcon } from "@/components/atoms/Icons";
 import { SearchBar } from "@/components/molecules/SearchBar";
+import { LanguageSwitcher, useLanguage } from "@/lib/i18n";
 
 interface DashboardHeaderProps {
   query: string;
@@ -17,55 +19,102 @@ export function DashboardHeader({
   citiesReporting,
   totalCities,
 }: DashboardHeaderProps) {
-  const todayLabel = new Intl.DateTimeFormat("fr-FR", {
+  const { locale, t } = useLanguage();
+  const localizedDate = new Intl.DateTimeFormat(locale === "ar" ? "ar-TN" : "fr-FR", {
     day: "numeric",
     month: "short",
     year: "numeric",
   }).format(new Date());
 
+  const tailText = t("heroTitleTail").replace(/ \?/g, "\u00A0?");
+
   return (
-    <header className="relative overflow-hidden px-5 pb-10 pt-7 sm:px-8 sm:pb-12 sm:pt-9">
-      <RainOverlay intensity="light" className="opacity-40" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(77,163,255,0.16),transparent_68%)]" />
-      <div className="relative mx-auto max-w-5xl">
-        <div className="mb-9 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-storm-surface/70 px-3 py-1.5 backdrop-blur">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-safe opacity-50" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-safe" />
+    <header className="relative overflow-hidden px-5 pb-9 pt-7 sm:px-8 sm:pb-11 sm:pt-9">
+      <RainOverlay intensity="light" className="opacity-35" />
+
+      <div className="relative mx-auto max-w-5xl xl:max-w-7xl">
+        {/* Top bar */}
+        <div className="mb-8 flex items-center justify-between gap-4 sm:mb-12">
+          <Logo size="lg" />
+          <div className="flex shrink-0 items-center gap-2.5">
+            <LanguageSwitcher />
+            <span className="hidden items-center whitespace-nowrap rounded-full border border-white/[0.12] bg-storm-surface/65 px-3.5 py-2 font-body text-[11px] font-medium leading-none text-white/90 backdrop-blur-md sm:inline-flex">
+              {localizedDate}
             </span>
-            <span className="font-body text-[10px] font-semibold text-storm-mist">EN DIRECT</span>
-            <span className="h-3 w-px bg-white/10" />
-            <span className="font-body text-[10px] font-medium text-white">{todayLabel}</span>
           </div>
         </div>
 
-        <p className="mb-3 font-body text-[10px] font-bold uppercase tracking-[0.2em] text-electric-soft">
-          La météo et les services, par les habitants
-        </p>
-        <h1 className="max-w-3xl font-display text-3xl font-black leading-[1.12] tracking-tight text-white sm:text-5xl">
-          Chnia a7wel kayasset <span className="text-electric-soft">andkom&nbsp;?</span>
+        {/* Eyebrow */}
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p
+            className={`font-body font-bold leading-none text-electric-soft ${
+              locale === "ar" ? "text-[11px]" : "text-[10px] uppercase sm:text-[11px]"
+            }`}
+          >
+            {t("heroEyebrow")}
+          </p>
+          <span className="font-body text-[11px] font-medium text-storm-mist/80 sm:hidden">
+            {localizedDate}
+          </span>
+        </div>
+
+        {/* Headline */}
+        <h1 className="font-display text-[2.1rem] font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem]">
+          <span>{t("heroTitleLead")} </span>
+          <span className="text-electric">
+            {t("heroTitleAccent")}
+          </span>
+          {tailText && (
+            <span className="text-white">
+              {locale === "ar" ? tailText : ` ${tailText}`}
+            </span>
+          )}
         </h1>
-        <p className="mb-7 mt-3 max-w-2xl font-body text-sm leading-relaxed text-storm-mist sm:text-base">
-          Signalé par les gens sur place — sans connexion, juste votre gouvernorat et votre ville.
+
+        <p className="mb-7 mt-4 max-w-3xl font-body text-sm leading-relaxed text-storm-mist sm:mb-8 sm:text-[15px] lg:text-base">
+          {t("heroDescription")}
         </p>
 
-        <div className="max-w-3xl rounded-3xl border border-white/10 bg-white/[0.035] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.18)] backdrop-blur-sm">
+        {/* Search + inline summary stats aligned with grid width */}
+        <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch">
           <SearchBar value={query} onChange={onQueryChange} />
-        </div>
 
-        <div className="mt-5 grid max-w-3xl grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-white/10 bg-storm-surface/55 px-4 py-3 backdrop-blur-sm sm:px-5">
-            <p className="font-display text-2xl font-black tabular-nums text-white">{citiesReporting}</p>
-            <p className="mt-0.5 font-body text-[10px] font-medium text-storm-mist sm:text-xs">villes signalées aujourd’hui</p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-storm-surface/55 px-4 py-3 backdrop-blur-sm sm:px-5">
-            <p className="font-display text-2xl font-black tabular-nums text-white">{totalCities}</p>
-            <p className="mt-0.5 font-body text-[10px] font-medium text-storm-mist sm:text-xs">villes et quartiers suivis</p>
+          <div className="grid grid-cols-2 gap-3 lg:w-[400px] xl:w-[440px]">
+            <div className="group flex flex-col justify-start rounded-2xl border border-white/[0.11] bg-storm-surface/65 px-4 py-3.5 backdrop-blur-md transition duration-200 hover:border-electric/35 sm:px-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-display text-2xl font-black leading-none tabular-nums text-white sm:text-[26px]">
+                  {citiesReporting}
+                </p>
+                <span
+                  className={`flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full ${
+                    citiesReporting > 0
+                      ? "bg-safe"
+                      : "bg-storm-fog/70"
+                  }`}
+                  aria-hidden="true"
+                />
+              </div>
+              <p className="mt-2 font-body text-[11px] font-medium leading-snug text-storm-mist">
+                {t("citiesToday")}
+              </p>
+            </div>
+
+            <div className="group flex flex-col justify-start rounded-2xl border border-white/[0.11] bg-storm-surface/65 px-4 py-3.5 backdrop-blur-md transition duration-200 hover:border-electric/35 sm:px-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-display text-2xl font-black leading-none tabular-nums text-white sm:text-[26px]">
+                  {totalCities}
+                </p>
+                <CityIcon className="h-4 w-4 shrink-0 text-electric-soft/80" />
+              </div>
+              <p className="mt-2 font-body text-[11px] font-medium leading-snug text-storm-mist">
+                {t("trackedPlaces")}
+              </p>
+            </div>
           </div>
         </div>
       </div>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/[0.12] to-transparent" />
     </header>
   );
 }

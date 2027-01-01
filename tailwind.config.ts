@@ -38,15 +38,12 @@ const config: Config = {
       },
       backgroundImage: {
         "storm-gradient":
-          "radial-gradient(circle at top, rgba(116, 170, 255, 0.18) 0%, rgba(116, 170, 255, 0.05) 16%, transparent 28%), linear-gradient(180deg, #0a1d35 0%, #0B1E35 32%, #071622 100%)",
+          "linear-gradient(180deg, #0a1d35 0%, #0B1E35 32%, #071622 100%)",
         "header-gradient":
           "linear-gradient(180deg, rgba(10, 25, 40, 0.1) 0%, rgba(10, 25, 40, 0.02) 100%)",
-        "gauge-glow":
-          "linear-gradient(90deg, rgba(77,163,255,0.15), rgba(77,163,255,0.55))",
       },
       boxShadow: {
         card: "0 8px 30px -12px rgba(4, 12, 26, 0.6)",
-        glow: "0 0 24px -4px rgba(77, 163, 255, 0.45)",
       },
       borderRadius: {
         xl2: "1.25rem",

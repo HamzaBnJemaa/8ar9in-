@@ -7,10 +7,13 @@ import { GovernorateGrid } from "@/components/organisms/GovernorateGrid";
 import { useOverallStats } from "@/hooks/useOverallStats";
 import { CityCard } from "@/components/molecules/CityCard";
 import { Footer } from "@/components/atoms/Footer";
+import { useLanguage } from "@/lib/i18n";
+import { localizePlaceName } from "@/lib/placeNames";
 
 export function DashboardTemplate() {
   const [query, setQuery] = useState("");
   const { citiesReporting } = useOverallStats();
+  const { locale, t } = useLanguage();
 
   const totalCities = useMemo(() => REGIONS.reduce((n, r) => n + r.cities.length, 0), []);
 
@@ -18,9 +21,13 @@ export function DashboardTemplate() {
     if (!query.trim()) return [];
     const q = query.trim().toLowerCase();
     return REGIONS.flatMap((r) => r.cities).filter(
-      (c) => c.name.toLowerCase().includes(q) || c.region.toLowerCase().includes(q)
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.region.toLowerCase().includes(q) ||
+        localizePlaceName(c.name, locale).includes(query.trim()) ||
+        localizePlaceName(c.region, locale).includes(query.trim())
     );
-  }, [query]);
+  }, [query, locale]);
 
   const isSearching = query.trim().length > 0;
 
@@ -33,14 +40,14 @@ export function DashboardTemplate() {
         totalCities={totalCities}
       />
 
-      <main className="relative mx-auto max-w-5xl px-5 pt-6 sm:px-8">
+      <main className="relative mx-auto max-w-5xl px-5 pt-7 sm:px-8 sm:pt-8 xl:max-w-7xl">
         {isSearching ? (
           <>
             <div className="mb-5 flex items-end justify-between gap-3">
               <div>
-                <p className="font-body text-[10px] font-bold uppercase tracking-[0.16em] text-electric">Recherche</p>
+                <p className="font-body text-[10px] font-bold uppercase tracking-[0.16em] text-electric">{t("searchHeading")}</p>
                 <p className="mt-1 font-display text-lg font-bold text-white">
-                  {filteredCities.length} résultat{filteredCities.length === 1 ? "" : "s"}
+                  {filteredCities.length} {t(filteredCities.length === 1 ? "resultOne" : "resultMany")}
                 </p>
               </div>
               <button
@@ -48,7 +55,7 @@ export function DashboardTemplate() {
                 onClick={() => setQuery("")}
                 className="rounded-full border border-white/10 px-3 py-1.5 font-body text-[11px] font-semibold text-storm-mist transition hover:border-electric/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
               >
-                Effacer
+                {t("clear")}
               </button>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -61,12 +68,12 @@ export function DashboardTemplate() {
           <>
             <div className="mb-5 flex items-end justify-between gap-3">
               <div>
-                <p className="font-body text-[10px] font-bold uppercase tracking-[0.16em] text-electric">Explorez la Tunisie</p>
+                <p className="font-body text-[10px] font-bold uppercase tracking-[0.16em] text-electric">{t("exploreTunisia")}</p>
                 <h2 className="mt-1 font-display text-lg font-bold text-white sm:text-xl">
-                  Choisissez votre gouvernorat
+                  {t("chooseGovernorate")}
                 </h2>
               </div>
-              <span className="font-body text-[10px] text-storm-fog">24 gouvernorats</span>
+              <span className="shrink-0 whitespace-nowrap font-body text-[11px] font-medium text-storm-mist/80">{t("governorateCount", { count: REGIONS.length })}</span>
             </div>
             <GovernorateGrid regions={REGIONS} />
           </>

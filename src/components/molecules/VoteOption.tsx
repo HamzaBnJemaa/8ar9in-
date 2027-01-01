@@ -2,6 +2,7 @@
 
 import { CategoryOption } from "@/types";
 import { toneToClasses } from "@/lib/categories";
+import { useLanguage } from "@/lib/i18n";
 
 interface VoteOptionProps<T extends string> {
   option: CategoryOption<T>;
@@ -18,6 +19,7 @@ export function VoteOption<T extends string>({
   disabled,
   onSelect,
 }: VoteOptionProps<T>) {
+  const { locale } = useLanguage();
   const c = toneToClasses(option.tone);
   return (
     <button
@@ -30,7 +32,7 @@ export function VoteOption<T extends string>({
         ${disabled ? "cursor-not-allowed opacity-60" : "active:scale-[0.98]"}`}
     >
       <div
-        className={`absolute inset-y-0 left-0 ${c.fill} opacity-10 transition-all duration-700`}
+        className={`absolute inset-y-0 ${locale === "ar" ? "right-0" : "left-0"} ${c.fill} opacity-10 transition-all duration-700`}
         style={{ width: `${percentage}%` }}
       />
       <div className="relative flex items-center justify-between gap-3">

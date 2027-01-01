@@ -40,7 +40,7 @@ export function msUntilEditable(citySlug: string, category: PollCategory): numbe
 
 export function useVote() {
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ key: "cooldownError"; minutes: number } | { key: "voteError" } | null>(null);
 
   const vote = useCallback(async (citySlug: string, category: PollCategory, value: string) => {
     const mine = getMyVote(citySlug, category);
@@ -48,7 +48,7 @@ export function useVote() {
 
     if (mine && remaining > 0) {
       const mins = Math.max(1, Math.ceil(remaining / 60000));
-      setError(`Vous pourrez modifier ce signalement dans ${mins} min.`);
+      setError({ key: "cooldownError", minutes: mins });
       return false;
     }
 
@@ -65,7 +65,7 @@ export function useVote() {
 
       setSubmitting(false);
       if (updateError) {
-        setError("Échec de l'envoi. Réessayez.");
+        setError({ key: "voteError" });
         return false;
       }
       window.localStorage.setItem(
@@ -83,7 +83,7 @@ export function useVote() {
 
     setSubmitting(false);
     if (insertError || !data) {
-      setError("Échec de l'envoi. Réessayez.");
+      setError({ key: "voteError" });
       return false;
     }
     window.localStorage.setItem(
