@@ -25,7 +25,8 @@ export function VoteOption<T extends string>({
       onClick={onSelect}
       disabled={disabled}
       className={`group relative w-full overflow-hidden rounded-2xl border p-4 text-left transition-all
-        ${selected ? `${c.border} ${c.bg}` : "border-storm-border bg-storm-surface hover:border-storm-fog"}
+        ${selected ? `${c.border} ${c.bg}` : "border-storm-border bg-storm-surface hover:-translate-y-0.5 hover:border-electric/40 hover:bg-storm-raised"}
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2 focus-visible:ring-offset-storm-bg
         ${disabled ? "cursor-not-allowed opacity-60" : "active:scale-[0.98]"}`}
     >
       <div

@@ -27,19 +27,19 @@ export function CityDetailTemplate({ city }: { city: City }) {
         <div className="relative mx-auto max-w-3xl">
           <Link
             href="/"
-            className="mb-5 inline-flex items-center gap-1.5 font-body text-xs font-medium text-storm-mist"
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 font-body text-xs font-medium text-storm-mist transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
           >
             <ArrowLeftIcon className="h-4 w-4" />
             Toutes les villes
           </Link>
 
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-end justify-between gap-3">
             <div>
-              <div className="mb-1 flex items-center gap-1.5 text-storm-mist">
+              <div className="mb-2 flex items-center gap-1.5 text-storm-mist">
                 <PinIcon className="h-4 w-4" />
                 <span className="font-body text-xs">{city.region}</span>
               </div>
-              <h1 className="font-display text-3xl font-black text-white">{city.name}</h1>
+              <h1 className="font-display text-4xl font-black tracking-tight text-white sm:text-5xl">{city.name}</h1>
             </div>
             {stats?.flood.hasRecentData ? (
               <Badge label={floodLabel} tone={floodTone} />
