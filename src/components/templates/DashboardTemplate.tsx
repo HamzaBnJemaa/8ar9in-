@@ -15,6 +15,7 @@ import { useLiveOverview } from "@/hooks/useLiveOverview";
 import { useFavorites } from "@/hooks/useFavorites";
 import { CityCard } from "@/components/molecules/CityCard";
 import { Footer } from "@/components/atoms/Footer";
+import { RainOverlay } from "@/components/atoms/RainOverlay";
 import { LocateIcon, PlusIcon, StarIcon } from "@/components/atoms/Icons";
 import { useLanguage } from "@/lib/i18n";
 import { localizePlaceName } from "@/lib/placeNames";
@@ -71,13 +72,15 @@ export function DashboardTemplate() {
   }
 
   return (
-    <div className="min-h-screen bg-storm-gradient pb-16">
-      <DashboardHeader
-        query={query}
-        onQueryChange={setQuery}
-        citiesReporting={citiesReporting}
-        totalCities={totalCities}
-      />
+    <div className="relative min-h-screen bg-storm-gradient pb-16">
+      <RainOverlay intensity="medium" className="opacity-60" />
+      <div className="relative z-10">
+        <DashboardHeader
+          query={query}
+          onQueryChange={setQuery}
+          citiesReporting={citiesReporting}
+          totalCities={totalCities}
+        />
 
       <main className="relative mx-auto max-w-5xl space-y-6 px-4 pt-6 sm:space-y-8 sm:px-8 sm:pt-8 xl:max-w-7xl">
         {/* Quick utility row: nearest city geolocation + emergency info */}
@@ -199,8 +202,9 @@ export function DashboardTemplate() {
         )}
 
         <EmergencyBar />
-      </main>
-      <Footer />
+        </main>
+        <Footer />
+      </div>
 
       <CityRequestModal
         open={requestOpen}

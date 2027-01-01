@@ -11,17 +11,17 @@ export function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
         : "text-2xl sm:text-[2.1rem]";
   const markSize =
     size === "lg"
-      ? "h-9 w-7 min-[380px]:h-10 min-[380px]:w-8 sm:h-14 sm:w-11"
+      ? "h-10 w-10 min-[380px]:h-11 min-[380px]:w-11 sm:h-[60px] sm:w-[60px]"
       : size === "sm"
-        ? "h-8 w-6 sm:h-9 sm:w-7"
-        : "h-10 w-8 sm:h-11 sm:w-9";
+        ? "h-8 w-8 sm:h-9 sm:w-9"
+        : "h-10 w-10 sm:h-12 sm:w-12";
   return (
     <div className="flex shrink-0 items-center gap-2 sm:gap-3">
       <Image
         src="/8ar9in.webp"
         alt=""
         aria-hidden="true"
-        width={256}
+        width={302}
         height={320}
         unoptimized
         className={`shrink-0 object-contain ${markSize}`}

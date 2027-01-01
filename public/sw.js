@@ -1,4 +1,4 @@
-const CACHE_NAME = "8ar9in-v2";
+const CACHE_NAME = "8ar9in-v4";
 const PRECACHE = ["/", "/manifest.json", "/8ar9in.webp", "/8ar9in.png", "/tunisie.webp"];
 
 self.addEventListener("install", (event) => {

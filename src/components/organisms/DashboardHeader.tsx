@@ -1,6 +1,5 @@
 "use client";
 
-import { RainOverlay } from "@/components/atoms/RainOverlay";
 import { Logo } from "@/components/atoms/Logo";
 import { CityIcon } from "@/components/atoms/Icons";
 import { SearchBar } from "@/components/molecules/SearchBar";
@@ -30,8 +29,6 @@ export function DashboardHeader({
 
   return (
     <header className="relative overflow-hidden px-4 pb-7 pt-5 sm:px-8 sm:pb-11 sm:pt-9">
-      <RainOverlay intensity="light" className="opacity-35" />
-
       <div className="relative mx-auto max-w-5xl xl:max-w-7xl">
         {/* Top bar */}
         <div className="mb-6 flex items-center justify-between gap-2.5 sm:mb-12 sm:gap-4">

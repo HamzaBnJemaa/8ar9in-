@@ -72,10 +72,11 @@ export function RegionTemplate({ region }: { region: Region }) {
   ];
 
   return (
-    <div className="min-h-screen bg-storm-gradient pb-16">
-      <header className="relative overflow-hidden border-b border-white/[0.06] bg-header-gradient px-4 pb-5 pt-5 sm:px-8 sm:pb-7 sm:pt-6">
-        <RainOverlay intensity="light" className="opacity-50" />
-        <div className="relative mx-auto max-w-5xl xl:max-w-7xl">
+    <div className="relative min-h-screen bg-storm-gradient pb-16">
+      <RainOverlay intensity="light" className="opacity-55" />
+      <div className="relative z-10">
+        <header className="relative overflow-hidden border-b border-white/[0.06] bg-header-gradient px-4 pb-5 pt-5 sm:px-8 sm:pb-7 sm:pt-6">
+          <div className="relative mx-auto max-w-5xl xl:max-w-7xl">
           <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
             <Link
               href="/"
@@ -157,8 +158,9 @@ export function RegionTemplate({ region }: { region: Region }) {
             ))}
           </div>
         )}
-      </main>
-      <Footer />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

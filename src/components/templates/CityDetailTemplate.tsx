@@ -57,11 +57,23 @@ export function CityDetailTemplate({ city }: { city: City }) {
     return !latest || new Date(current).getTime() > new Date(latest).getTime() ? current : latest;
   }, null);
 
+  const rainLeading = stats?.rain.hasRecentData ? stats.rain.leading : null;
+  const rainIntensity =
+    rainLeading === "kes7a" || (weather?.rain ?? 0) >= 2
+      ? "heavy"
+      : rainLeading === "tsob_chwya" || (weather?.rain ?? 0) > 0
+        ? "medium"
+        : "light";
+
   return (
-    <div className="min-h-screen bg-storm-gradient pb-16">
-      <header className="relative overflow-hidden border-b border-white/[0.06] bg-header-gradient px-4 pb-6 pt-5 sm:px-8 sm:pb-7 sm:pt-6">
-        <RainOverlay intensity="light" className="opacity-45" />
-        <div className="relative mx-auto max-w-5xl xl:max-w-7xl">
+    <div className="relative min-h-screen bg-storm-gradient pb-16">
+      <RainOverlay
+        intensity={rainIntensity}
+        className={rainIntensity === "heavy" ? "opacity-75" : rainIntensity === "medium" ? "opacity-60" : "opacity-50"}
+      />
+      <div className="relative z-10">
+        <header className="relative overflow-hidden border-b border-white/[0.06] bg-header-gradient px-4 pb-6 pt-5 sm:px-8 sm:pb-7 sm:pt-6">
+          <div className="relative mx-auto max-w-5xl xl:max-w-7xl">
           <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
             <Link
               href="/"
@@ -208,9 +220,10 @@ export function CityDetailTemplate({ city }: { city: City }) {
 
         <StatusTimeline rows={rawRows} />
 
-        <EmergencyBar />
-      </main>
-      <Footer />
+          <EmergencyBar />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }
