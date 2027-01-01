@@ -3,9 +3,24 @@
 import Link from "next/link";
 import { City } from "@/types";
 import { useCityStats } from "@/hooks/useCityStats";
+import { useFavorites } from "@/hooks/useFavorites";
+import { useWeather } from "@/hooks/useWeather";
 import { VotePanel } from "@/components/organisms/VotePanel";
+import { StatusTimeline } from "@/components/organisms/StatusTimeline";
+import { EmergencyBar } from "@/components/organisms/EmergencyBar";
+import { ShareCityButtons } from "@/components/molecules/ShareCityButtons";
 import { RainOverlay } from "@/components/atoms/RainOverlay";
-import { ArrowLeftIcon, DropletIcon, WaveIcon, BoltIcon, TapIcon, PinIcon, ChevronDownIcon } from "@/components/atoms/Icons";
+import {
+  ArrowLeftIcon,
+  DropletIcon,
+  WaveIcon,
+  BoltIcon,
+  TapIcon,
+  PinIcon,
+  ChevronDownIcon,
+  StarIcon,
+  CloudSunIcon,
+} from "@/components/atoms/Icons";
 import { CATEGORY_META } from "@/lib/categories";
 import { Badge } from "@/components/atoms/Badge";
 import { Footer } from "@/components/atoms/Footer";
@@ -15,8 +30,11 @@ import { localizePlaceName } from "@/lib/placeNames";
 import { timeAgo } from "@/lib/stats";
 
 export function CityDetailTemplate({ city }: { city: City }) {
-  const { stats, refetch } = useCityStats(city.slug);
+  const { stats, rawRows, refetch } = useCityStats(city.slug);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const weather = useWeather(city);
   const { locale, t } = useLanguage();
+  const pinned = isFavorite(city.slug);
 
   const floodLeading = stats?.flood.leading;
   const floodTone =
@@ -57,19 +75,49 @@ export function CityDetailTemplate({ city }: { city: City }) {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
             <div className="min-w-0">
-              <Link
-                href={`/region/${city.regionSlug}`}
-                className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-body text-[11px] font-medium text-storm-mist transition hover:border-electric/30 hover:text-electric-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
-              >
-                <PinIcon className="h-3.5 w-3.5" />
-                <span>{localizePlaceName(city.region, locale)}</span>
-              </Link>
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/region/${city.regionSlug}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-body text-[11px] font-medium text-storm-mist transition hover:border-electric/30 hover:text-electric-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+                >
+                  <PinIcon className="h-3.5 w-3.5" />
+                  <span>{localizePlaceName(city.region, locale)}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(city.slug)}
+                  aria-pressed={pinned}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-body text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${
+                    pinned
+                      ? "border-caution/45 bg-caution/15 text-caution"
+                      : "border-white/[0.08] bg-white/[0.03] text-storm-mist hover:border-caution/30 hover:text-caution"
+                  }`}
+                >
+                  <StarIcon className="h-3.5 w-3.5" filled={pinned} />
+                  <span>{pinned ? t("unpinCity") : t("pinCity")}</span>
+                </button>
+              </div>
               <h1 className="break-words font-display text-2xl font-black tracking-tight text-white min-[380px]:text-3xl sm:text-4xl lg:text-5xl">
                 {localizePlaceName(city.name, locale)}
               </h1>
+              {weather && (
+                <div className="mt-2.5 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-white/[0.09] bg-storm-bg/45 px-3 py-1 font-body text-[11px] text-storm-mist">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <CloudSunIcon className="h-3.5 w-3.5 text-electric-soft" />
+                    <span dir="ltr">{weather.temperature}°C</span>
+                  </span>
+                  <span>
+                    {t("weatherRain")}: <strong className="text-electric-soft" dir="ltr">{weather.rain} mm</strong>
+                  </span>
+                  <span>
+                    {t("weatherWind")}: <strong className="text-white" dir="ltr">{weather.windSpeed} km/h</strong>
+                  </span>
+                  <span className="text-[10px] text-storm-fog">{t("weatherSource")}</span>
+                </div>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:flex-col sm:items-end sm:gap-1.5">
+            <div className="flex flex-wrap items-center gap-2.5 sm:flex-col sm:items-end sm:gap-2">
               {stats?.flood.hasRecentData && floodCopy ? (
                 <Badge label={floodCopy.label} tone={floodTone} />
               ) : (
@@ -80,13 +128,14 @@ export function CityDetailTemplate({ city }: { city: City }) {
                   ? `${t(totalVotes === 1 ? "voteOne" : "voteMany", { count: totalVotes })} · ${t("updated", { time: timeAgo(lastVoteAt, locale) })}`
                   : t("waitingReport")}
               </span>
+              <ShareCityButtons city={city} stats={stats} />
             </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pt-5 sm:px-8 sm:pt-6 xl:max-w-7xl">
-        <div className="mb-4 xl:hidden">
+      <main className="mx-auto max-w-5xl space-y-4 px-4 pt-5 sm:space-y-5 sm:px-8 sm:pt-6 xl:max-w-7xl">
+        <div className="xl:hidden">
           <a
             href="#infos-communaute"
             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-electric/25 bg-electric/10 px-3.5 py-2 font-body text-xs font-semibold text-electric-soft transition hover:border-electric/45 hover:bg-electric/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
@@ -156,6 +205,10 @@ export function CityDetailTemplate({ city }: { city: City }) {
             </div>
           </div>
         </div>
+
+        <StatusTimeline rows={rawRows} />
+
+        <EmergencyBar />
       </main>
       <Footer />
     </div>

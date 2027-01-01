@@ -99,6 +99,25 @@ create table if not exists public.city_reports (
 create index if not exists city_reports_city_created_idx
   on public.city_reports (city_slug, created_at desc);
 
+-- Optional metadata columns added for report tags, confirmations, and photos.
+-- Safe to run on existing databases.
+alter table public.city_reports
+  add column if not exists tag text,
+  add column if not exists confirmations integer not null default 0,
+  add column if not exists photo_url text;
+
+alter table public.city_reports drop constraint if exists city_reports_tag_check;
+alter table public.city_reports
+  add constraint city_reports_tag_check check (
+    tag is null or tag in ('road_blocked', 'flooding', 'accident', 'fallen_tree', 'outage', 'other')
+  );
+
+alter table public.city_reports drop constraint if exists city_reports_photo_url_check;
+alter table public.city_reports
+  add constraint city_reports_photo_url_check check (
+    photo_url is null or char_length(photo_url) <= 600
+  );
+
 alter table public.city_reports enable row level security;
 
 drop policy if exists "anyone can read recent city reports" on public.city_reports;
@@ -112,9 +131,68 @@ create policy "anyone can post city reports"
   with check (
     char_length(city_slug) between 2 and 100
     and char_length(btrim(message)) between 1 and 500
+    and (tag is null or tag in ('road_blocked', 'flooding', 'accident', 'fallen_tree', 'outage', 'other'))
+    and (photo_url is null or photo_url ~* '^https?://')
   );
 
 grant select, insert on public.city_reports to anon, authenticated;
+
+-- Atomic confirmation ("+1 / Still true") RPC so clients cannot set arbitrary counts.
+create or replace function public.confirm_city_report(report_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_count integer;
+begin
+  update public.city_reports
+    set confirmations = confirmations + 1
+  where id = report_id
+    and created_at > now() - interval '24 hours'
+  returning confirmations into new_count;
+
+  return coalesce(new_count, 0);
+end;
+$$;
+
+grant execute on function public.confirm_city_report(uuid) to anon, authenticated;
+
+-- Missing city / neighborhood requests submitted by users.
+create table if not exists public.city_requests (
+  id uuid primary key default gen_random_uuid(),
+  region_name text not null check (char_length(btrim(region_name)) between 2 and 80),
+  city_name text not null check (char_length(btrim(city_name)) between 2 and 120),
+  created_at timestamptz not null default now()
+);
+
+alter table public.city_requests enable row level security;
+
+drop policy if exists "anyone can request a missing city" on public.city_requests;
+create policy "anyone can request a missing city"
+  on public.city_requests for insert
+  with check (
+    char_length(btrim(region_name)) between 2 and 80
+    and char_length(btrim(city_name)) between 2 and 120
+  );
+
+grant insert on public.city_requests to anon, authenticated;
+
+-- Optional: Photo uploads bucket ("report-photos").
+-- In Supabase Dashboard -> Storage, create a public bucket named "report-photos"
+-- (max file size ~2MB, allowed mime types: image/jpeg, image/png, image/webp),
+-- then uncomment the policies below to allow anonymous uploads & reads:
+--
+-- drop policy if exists "public read report photos" on storage.objects;
+-- create policy "public read report photos"
+--   on storage.objects for select
+--   using (bucket_id = 'report-photos');
+--
+-- drop policy if exists "anon upload report photos" on storage.objects;
+-- create policy "anon upload report photos"
+--   on storage.objects for insert
+--   with check (bucket_id = 'report-photos');
 
 -- Optional cleanup: visibility expires after 24h regardless; remove older
 -- stored rows periodically if desired (e.g. via Supabase pg_cron).

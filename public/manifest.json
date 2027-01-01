@@ -1,0 +1,25 @@
+{
+  "name": "8ar9in — État des routes et services en Tunisie",
+  "short_name": "8ar9in",
+  "description": "État des inondations, de la pluie, de l'électricité et de l'eau en direct en Tunisie.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#091628",
+  "theme_color": "#0c1f39",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/8ar9in.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/8ar9in.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

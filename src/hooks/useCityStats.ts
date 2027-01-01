@@ -25,6 +25,7 @@ function buildStats(citySlug: string, rows: VoteRow[]): CityStats {
 
 export function useCityStats(citySlug: string | null) {
   const [stats, setStats] = useState<CityStats | null>(null);
+  const [rawRows, setRawRows] = useState<VoteRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refetch = useCallback(async () => {
@@ -39,7 +40,9 @@ export function useCityStats(citySlug: string | null) {
       .order("created_at", { ascending: false });
 
     if (!error && data) {
-      setStats(buildStats(citySlug, data as VoteRow[]));
+      const rows = data as VoteRow[];
+      setRawRows(rows);
+      setStats(buildStats(citySlug, rows));
     }
     setLoading(false);
   }, [citySlug]);
@@ -55,6 +58,11 @@ export function useCityStats(citySlug: string | null) {
         { event: "INSERT", schema: "public", table: "votes", filter: `city_slug=eq.${citySlug}` },
         () => refetch()
       )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "votes", filter: `city_slug=eq.${citySlug}` },
+        () => refetch()
+      )
       .subscribe();
 
     return () => {
@@ -62,5 +70,5 @@ export function useCityStats(citySlug: string | null) {
     };
   }, [citySlug, refetch]);
 
-  return { stats, loading, refetch };
+  return { stats, rawRows, loading, refetch };
 }

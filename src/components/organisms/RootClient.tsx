@@ -33,6 +33,10 @@ export function RootClient({ children }: { children: React.ReactNode }) {
     window.addEventListener("online", syncNetworkState);
     window.addEventListener("offline", syncNetworkState);
 
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+
     return () => {
       window.removeEventListener("online", syncNetworkState);
       window.removeEventListener("offline", syncNetworkState);

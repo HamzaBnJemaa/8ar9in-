@@ -24,6 +24,12 @@ export const metadata: Metadata = {
   title: "8ar9in? — chnia a7wel kayasset andkom ?",
   description:
     "État des inondations, de la pluie et du courant, signalé en direct par les habitants des villes tunisiennes. Sans connexion — choisissez juste votre ville.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "8ar9in",
+  },
   icons: {
     icon: "/8ar9in.png",
     shortcut: "/8ar9in.png",

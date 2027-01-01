@@ -8,6 +8,7 @@ const RAW: Record<string, string[]> = {
     "Sidi Bou Said", "La Marsa", "Ain Zaghouan", "Sidi Hassine", "El Menzah", "Lac",
     "Bab Bhar", "Bab Souika", "Bouhaira", "El Khadra", "El Ouardia", "El Tahrir", "Ezzouhour", "Hrairia", "Jebel Jelloud", "Kabaria", "Medina", "Omrane", "Omrane Supérieur", "Sidi El Béchir", "Sijoumi",
     "Bab El Khadra", "Lafayette", "Belvédère", "Montplaisir", "Mutuelleville", "El Manar", "Les Berges du Lac", "El Aouina", "Gammarth", "Cité El Khadra",
+    "Centre Urbain Nord", "Charguia 1", "Charguia 2", "Aïn Zaghouan Sud", "Sidi Daoud", "Amilcar", "Byrsa", "Cité Mahrajène", "Cité El Khalij",
   ],
   Ariana: [
     "Ariana", "Soukra", "Raoued", "Kalaat El Andalos", "Sidi Thabet",
@@ -96,6 +97,8 @@ const RAW: Record<string, string[]> = {
     "Mahrès", "Kerkennah Houmet Souk", "Kerkennah Remla", "El Amra", "El Aouabed-Khazanet",
     "Bir Ali Nord", "El Hajeb", "Hzag-Ellouza", "Ennour", "En-Nacer",
     "Sfax El Jadida", "Route de Tunis", "Route de Gremda", "Route de Téniour", "Route El Aïn",
+    "Sidi Mansour", "Saltnia", "Sidi Abbès", "Bab Jebli", "Poudrière", "Oued Chaabouni", "Bouzayen", "Ouled Kacem", "Chichma", "Sokra", "Cité Jardin", "Cité Nasr",
+    "Route Mahdia", "Route Gabès", "Route Menzel Chaker", "Route Sidi Mansour", "Route de l'Aéroport", "Route Afrane",
   ],
   Kairouan: [
     "Kairouan", "Kairouan Nord", "Kairouan Sud", "Echbika", "Sbikha", "El Oueslatia", "Ain Djeloula",

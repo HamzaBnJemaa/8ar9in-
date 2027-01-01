@@ -62,12 +62,24 @@ the search bar switches to a flat, cross-governorate city search instead.
 
 ## Cities
 
-`src/lib/cities.ts` holds all **350 official Tunisian municipalities**,
-grouped under their governorate — e.g. Ben Arous contains Ez-Zahra,
-Fouchana, Hammam Lif, Rades, etc. Sourced directly from the Tunisian
-Ministry of Local Affairs' own directory (collectiviteslocales.gov.tn),
-which lists every municipality's official code, name, and governorate —
-this is the authoritative post-2016-reform count, not an approximation.
+`src/lib/cities.ts` holds **485 municipalities, neighborhoods, and key routes** across all 24 Tunisian governorates — including the 350 official Tunisian municipalities plus major Tunis, Ariana, Ben Arous, Sousse, Sfax, and regional neighborhoods.
+
+## Features
+
+- **Live alerts strip** on the home page surfacing cities with active flood (`8ro9na`/`Rodbelek`) or outage (`Maye5demch`/`Mayemchich`) reports in the last 24h
+- **Interactive Tunisia map** showing all 24 governorates colored by live flood status
+- **Pinned favorite cities** persisted in `localStorage`
+- **Accent- & variant-insensitive search**, **nearest-city geolocation**, and **filter/sort controls** inside every governorate page
+- **Open-Meteo live weather overlay** (temperature, rainfall, wind speed) on city pages
+- **24h evolution timeline** chart + vote confidence indicators (`Faible`, `Moyen`, `Fiable`)
+- **Enhanced community reports** with optional tags, "+1 Confirmé" upvotes (via `confirm_city_report` RPC), optional compressed photo uploads (requires public Supabase Storage bucket `report-photos`), honeypot field, and 30s client cooldown
+- **WhatsApp-ready Share button** & downloadable PNG status card on every city page
+- **Collapsible emergency numbers bar** (`198`, `197`, `190`, STEG, SONEDE)
+- **Missing city/neighborhood request modal** writing to `city_requests`
+- **Installable PWA** (`public/manifest.json` + `public/sw.js`)
+- **Realtime `INSERT` & `UPDATE` subscriptions** for live updates across tabs
+
+> Note: Rerun `supabase/schema.sql` in your Supabase SQL editor to enable report tags, confirmations (`confirm_city_report` RPC), photo URLs, and `city_requests`. Photo uploads also require creating a public `report-photos` Storage bucket and enabling its policies (commented in `supabase/schema.sql`). The app gracefully falls back if those migrations haven't been run yet.
 
 ## The four poll categories
 
@@ -90,7 +102,7 @@ category and its check constraint without touching existing data.
 
 The app is a static export — `next.config.mjs` sets `output: "export"` —
 because every route is already fully pre-rendered
-(`generateStaticParams` covers all 350 cities + 24 governorates) and all
+(`generateStaticParams` covers all 485 cities/neighborhoods + 24 governorates) and all
 the Supabase calls happen client-side after the page loads. No server or
 Cloud Function is needed, so plain Firebase Hosting is enough.
 

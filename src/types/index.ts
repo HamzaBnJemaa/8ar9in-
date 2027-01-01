@@ -61,9 +61,31 @@ export interface VoteRow {
   created_at: string;
 }
 
+export type ReportTag =
+  | "road_blocked"
+  | "flooding"
+  | "accident"
+  | "fallen_tree"
+  | "outage"
+  | "other";
+
 export interface CityReport {
   id: string;
   city_slug: string;
   message: string;
   created_at: string;
+  tag?: ReportTag | null;
+  confirmations?: number;
+  photo_url?: string | null;
+}
+
+export interface CityLiveSummary {
+  citySlug: string;
+  regionSlug: string;
+  totalVotes: number;
+  lastVoteAt: string | null;
+  floodLeading: FloodValue | null;
+  rainLeading: RainValue | null;
+  electricityLeading: ElectricityValue | null;
+  waterLeading: WaterValue | null;
 }

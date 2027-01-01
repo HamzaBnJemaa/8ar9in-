@@ -82,11 +82,26 @@ export function VotePanel<T extends string>({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/[0.06] pt-3">
-        <span className="font-body text-[11px] leading-snug text-storm-fog">
-          {stats?.total
-            ? `${t(stats.total === 1 ? "voteOne" : "voteMany", { count: stats.total })} · ${t("updated", { time: timeAgo(stats.lastVoteAt, locale) })}`
-            : t("noVotes24h")}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-body text-[11px] leading-snug text-storm-fog">
+            {stats?.total
+              ? `${t(stats.total === 1 ? "voteOne" : "voteMany", { count: stats.total })} · ${t("updated", { time: timeAgo(stats.lastVoteAt, locale) })}`
+              : t("noVotes24h")}
+          </span>
+          {stats && stats.total > 0 && (
+            <span
+              className={`font-body text-[10px] font-semibold ${
+                stats.total >= 10
+                  ? "text-safe"
+                  : stats.total >= 3
+                    ? "text-caution"
+                    : "text-storm-mist"
+              }`}
+            >
+              · {stats.total >= 10 ? t("confidenceHigh") : stats.total >= 3 ? t("confidenceMedium") : t("confidenceLow")}
+            </span>
+          )}
+        </div>
         {myValue && !error && (
           <span className="whitespace-nowrap font-body text-[11px] font-medium text-electric">
             {locked

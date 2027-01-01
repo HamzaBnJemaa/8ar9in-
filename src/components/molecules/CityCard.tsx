@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { City } from "@/types";
 import { useCityStats } from "@/hooks/useCityStats";
+import { useFavorites } from "@/hooks/useFavorites";
 import { FLOOD_OPTIONS, RAIN_OPTIONS, ELECTRICITY_OPTIONS, WATER_OPTIONS, toneToClasses } from "@/lib/categories";
 import { optionCopy, useLanguage } from "@/lib/i18n";
 import { timeAgo } from "@/lib/stats";
 import { localizePlaceName } from "@/lib/placeNames";
+import { StarIcon } from "@/components/atoms/Icons";
 
 function StatusTile({
   label,
@@ -45,7 +47,9 @@ function StatusTile({
 
 export function CityCard({ city }: { city: City }) {
   const { stats } = useCityStats(city.slug);
+  const { isFavorite, toggleFavorite } = useFavorites();
   const { locale, t } = useLanguage();
+  const pinned = isFavorite(city.slug);
 
   const rainOption = RAIN_OPTIONS.find((option) => option.value === stats?.rain.leading);
   const floodOption = FLOOD_OPTIONS.find((option) => option.value === stats?.flood.leading);
@@ -76,17 +80,36 @@ export function CityCard({ city }: { city: City }) {
     >
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
-          <span className="max-w-[78%] truncate whitespace-nowrap rounded-full border border-electric/15 bg-electric/[0.07] px-2.5 py-1 font-body text-[10px] font-semibold text-electric-soft">
+          <span className="max-w-[68%] truncate whitespace-nowrap rounded-full border border-electric/15 bg-electric/[0.07] px-2.5 py-1 font-body text-[10px] font-semibold text-electric-soft">
             {localizePlaceName(city.region, locale)}
           </span>
-          <span
-            aria-hidden="true"
-            className={`shrink-0 text-lg leading-none text-storm-fog transition group-hover:text-electric ${
-              locale === "ar" ? "group-hover:-translate-x-1" : "group-hover:translate-x-1"
-            }`}
-          >
-            {locale === "ar" ? "←" : "→"}
-          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                toggleFavorite(city.slug);
+              }}
+              aria-label={pinned ? t("unpinCity") : t("pinCity")}
+              aria-pressed={pinned}
+              className={`grid h-7 w-7 place-items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${
+                pinned
+                  ? "border-caution/40 bg-caution/15 text-caution"
+                  : "border-white/[0.08] bg-white/[0.03] text-storm-fog hover:border-caution/30 hover:text-caution"
+              }`}
+            >
+              <StarIcon className="h-3.5 w-3.5" filled={pinned} />
+            </button>
+            <span
+              aria-hidden="true"
+              className={`shrink-0 text-lg leading-none text-storm-fog transition group-hover:text-electric ${
+                locale === "ar" ? "group-hover:-translate-x-1" : "group-hover:translate-x-1"
+              }`}
+            >
+              {locale === "ar" ? "←" : "→"}
+            </span>
+          </div>
         </div>
         <h3 className="mb-3.5 line-clamp-2 font-display text-xl font-black leading-tight tracking-tight text-white sm:mb-4 sm:min-h-[3.5rem] sm:text-2xl">
           {localizePlaceName(city.name, locale)}
@@ -109,10 +132,8 @@ export function CityCard({ city }: { city: City }) {
           </p>
         </div>
         <span
-          className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 font-body text-[10px] font-bold ${
-            floodColors
-              ? `${floodColors.bg} ${floodColors.border} ${floodColors.text}`
-              : "border-white/[0.08] bg-white/[0.04] text-storm-mist"
+          className={`shrink-0 whitespace-nowrap font-body text-[10px] font-bold ${
+            floodColors ? floodColors.text : "text-storm-mist"
           }`}
         >
           {stats?.flood.hasRecentData && floodCopy ? floodCopy.label : t("noFloodData")}
