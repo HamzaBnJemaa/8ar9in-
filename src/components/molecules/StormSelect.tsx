@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { KeyboardEvent as ReactKeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "@/components/atoms/Icons";
 import { useLanguage } from "@/lib/i18n";
 import { normalizeSearchText } from "@/lib/search";
@@ -39,8 +39,11 @@ export function StormSelect({
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listId = useId();
 
   const selected = options.find((opt) => opt.value === value) ?? options[0];
@@ -62,11 +65,27 @@ export function StormSelect({
       setQuery("");
       return;
     }
+    const idx = Math.max(0, filteredOptions.findIndex((o) => o.value === value));
+    setHighlightedIndex(idx);
     if (searchable) {
       const id = window.setTimeout(() => searchInputRef.current?.focus(), 20);
       return () => window.clearTimeout(id);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, searchable]);
+
+  useEffect(() => {
+    if (open) {
+      setHighlightedIndex((prev) =>
+        filteredOptions.length === 0 ? 0 : Math.min(prev, filteredOptions.length - 1)
+      );
+    }
+  }, [filteredOptions.length, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    optionRefs.current[highlightedIndex]?.scrollIntoView({ block: "nearest" });
+  }, [highlightedIndex, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -76,17 +95,74 @@ export function StormSelect({
         setOpen(false);
       }
     }
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
 
     document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("keydown", handleKey);
-    };
+    return () => document.removeEventListener("mousedown", handleOutside);
   }, [open]);
+
+  function selectOption(opt: StormSelectOption | undefined) {
+    if (!opt) return;
+    onChange(opt.value);
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    if (!open) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setOpen(true);
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setHighlightedIndex((prev) =>
+        filteredOptions.length === 0 ? 0 : (prev + 1) % filteredOptions.length
+      );
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setHighlightedIndex((prev) =>
+        filteredOptions.length === 0
+          ? 0
+          : (prev - 1 + filteredOptions.length) % filteredOptions.length
+      );
+      return;
+    }
+
+    if (event.key === "Home") {
+      event.preventDefault();
+      setHighlightedIndex(0);
+      return;
+    }
+
+    if (event.key === "End") {
+      event.preventDefault();
+      setHighlightedIndex(Math.max(0, filteredOptions.length - 1));
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      selectOption(filteredOptions[highlightedIndex]);
+    }
+  }
+
+  const activeOptionId =
+    open && filteredOptions[highlightedIndex]
+      ? `${listId}-opt-${highlightedIndex}`
+      : undefined;
 
   const triggerSizing =
     size === "sm"
@@ -94,13 +170,19 @@ export function StormSelect({
       : "min-h-[42px] w-full rounded-xl px-3.5 py-2.5 text-sm";
 
   return (
-    <div ref={containerRef} className={`relative ${size === "md" ? "w-full" : "inline-block"} ${className}`}>
+    <div
+      ref={containerRef}
+      onKeyDown={handleKeyDown}
+      className={`relative ${size === "md" ? "w-full" : "inline-block"} ${className}`}
+    >
       <button
+        ref={triggerRef}
         type="button"
         role="combobox"
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={listId}
+        aria-activedescendant={activeOptionId}
         aria-label={ariaLabel}
         onClick={() => setOpen((v) => !v)}
         className={`flex items-center justify-between gap-2.5 border font-body font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${triggerSizing} ${
@@ -135,7 +217,12 @@ export function StormSelect({
                   type="text"
                   dir="auto"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  aria-activedescendant={activeOptionId}
+                  aria-controls={listId}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setHighlightedIndex(0);
+                  }}
                   placeholder={searchPlaceholder ?? t("searchGovernoratePlaceholder")}
                   className="w-full rounded-xl border border-white/[0.09] bg-storm-bg/75 py-2 pe-3 ps-8 font-body text-xs text-white outline-none placeholder:text-storm-fog focus:border-electric/50"
                 />
@@ -153,20 +240,30 @@ export function StormSelect({
                 {t("noOptionMatch")}
               </li>
             ) : (
-              filteredOptions.map((option) => {
+              filteredOptions.map((option, index) => {
                 const isSelected = option.value === value;
+                const isHighlighted = index === highlightedIndex;
                 return (
-                  <li key={option.value} role="option" aria-selected={isSelected}>
+                  <li
+                    key={option.value}
+                    id={`${listId}-opt-${index}`}
+                    role="option"
+                    aria-selected={isSelected}
+                  >
                     <button
-                      type="button"
-                      onClick={() => {
-                        onChange(option.value);
-                        setOpen(false);
+                      ref={(el) => {
+                        optionRefs.current[index] = el;
                       }}
+                      type="button"
+                      tabIndex={-1}
+                      onMouseEnter={() => setHighlightedIndex(index)}
+                      onClick={() => selectOption(option)}
                       className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-start font-body text-xs transition ${
                         isSelected
                           ? "bg-electric/15 font-bold text-electric-soft"
-                          : "font-medium text-storm-mist hover:bg-white/[0.06] hover:text-white"
+                          : isHighlighted
+                            ? "bg-white/[0.08] font-medium text-white"
+                            : "font-medium text-storm-mist hover:bg-white/[0.06] hover:text-white"
                       }`}
                     >
                       <span className="truncate">{option.label}</span>

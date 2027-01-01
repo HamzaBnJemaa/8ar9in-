@@ -3,12 +3,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { aggregate } from "@/lib/stats";
-import { CityLiveSummary, VoteRow } from "@/types";
+import {
+  CityLiveSummary,
+  ElectricityValue,
+  FloodValue,
+  RainValue,
+  VoteRow,
+  WaterValue,
+} from "@/types";
 
 const RAIN_VALUES = ["matsobech", "tsob_chwya", "kes7a"] as const;
 const FLOOD_VALUES = ["cheya7_kayes", "rodbelek", "8ro9na"] as const;
 const ELECTRICITY_VALUES = ["yekhdem", "maye5demch"] as const;
 const WATER_VALUES = ["yemchi", "mayemchich"] as const;
+const PAGE_SIZE = 1000;
 
 export interface RegionLiveSummary {
   regionSlug: string;
@@ -16,6 +24,16 @@ export interface RegionLiveSummary {
   totalVotes: number;
   worstFlood: "safe" | "caution" | "danger" | null;
   alertCount: number;
+}
+
+interface RpcSummaryRow {
+  city_slug: string;
+  total_votes: number;
+  last_vote_at: string | null;
+  rain_leading: RainValue | null;
+  flood_leading: FloodValue | null;
+  electricity_leading: ElectricityValue | null;
+  water_leading: WaterValue | null;
 }
 
 function severityScore(summary: CityLiveSummary): number {
@@ -34,26 +52,56 @@ export function useLiveOverview(regionFilter?: string) {
   const debounceRef = useRef<number | null>(null);
 
   const load = useCallback(async () => {
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    let query = supabase
-      .from("votes")
-      .select("id, city_slug, category, value, created_at")
-      .gte("created_at", since)
-      .order("created_at", { ascending: false })
-      .limit(2000);
+    // 1) Fast path: SQL-aggregated RPC with no row-limit ceiling.
+    const { data: rpcData, error: rpcError } = await supabase.rpc("get_city_summaries_24h", {
+      region_prefix: regionFilter ?? null,
+    });
 
-    if (regionFilter) {
-      query = query.like("city_slug", `${regionFilter}--%`);
-    }
-
-    const { data } = await query;
-    if (!data) {
+    if (!rpcError && Array.isArray(rpcData)) {
+      const next: Record<string, CityLiveSummary> = {};
+      for (const row of rpcData as RpcSummaryRow[]) {
+        next[row.city_slug] = {
+          citySlug: row.city_slug,
+          regionSlug: row.city_slug.split("--")[0] || "unknown",
+          totalVotes: Number(row.total_votes) || 0,
+          lastVoteAt: row.last_vote_at,
+          rainLeading: row.rain_leading,
+          floodLeading: row.flood_leading,
+          electricityLeading: row.electricity_leading,
+          waterLeading: row.water_leading,
+        };
+      }
+      setSummaries(next);
       setLoading(false);
       return;
     }
 
+    // 2) Fallback when RPC hasn't been deployed yet: paginate all rows (no 2,000 cap).
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const allRows: VoteRow[] = [];
+    let from = 0;
+
+    while (true) {
+      let query = supabase
+        .from("votes")
+        .select("id, city_slug, category, value, created_at")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .range(from, from + PAGE_SIZE - 1);
+
+      if (regionFilter) {
+        query = query.like("city_slug", `${regionFilter}--%`);
+      }
+
+      const { data, error } = await query;
+      if (error || !data || data.length === 0) break;
+      allRows.push(...(data as VoteRow[]));
+      if (data.length < PAGE_SIZE) break;
+      from += PAGE_SIZE;
+    }
+
     const grouped = new Map<string, VoteRow[]>();
-    for (const row of data as VoteRow[]) {
+    for (const row of allRows) {
       const list = grouped.get(row.city_slug);
       if (list) list.push(row);
       else grouped.set(row.city_slug, [row]);

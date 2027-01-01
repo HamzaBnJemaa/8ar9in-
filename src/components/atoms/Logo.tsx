@@ -18,11 +18,11 @@ export function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   return (
     <div className="flex shrink-0 items-center gap-2 sm:gap-3">
       <Image
-        src="/8ar9in.png"
+        src="/8ar9in.webp"
         alt=""
         aria-hidden="true"
-        width={1121}
-        height={1403}
+        width={256}
+        height={320}
         unoptimized
         className={`shrink-0 object-contain ${markSize}`}
       />

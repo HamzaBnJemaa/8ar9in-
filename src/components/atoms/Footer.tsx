@@ -30,7 +30,7 @@ export function Footer() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric sm:gap-2"
           >
-            <Image src="/jci.png" alt="JCI Ezzahra" width={72} height={36} unoptimized className="h-7 w-[56px] object-contain sm:h-8 sm:w-[64px]" />
+            <Image src="/jci.webp" alt="JCI Ezzahra" width={72} height={36} unoptimized className="h-7 w-[56px] object-contain sm:h-8 sm:w-[64px]" />
             <span className="whitespace-nowrap font-semibold text-white/85">JCI Ezzahra</span>
           </a>
           <span className="hidden h-5 w-px bg-white/15 min-[340px]:block" aria-hidden="true" />
@@ -40,7 +40,7 @@ export function Footer() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric sm:gap-2"
           >
-            <Image src="/parcelup1.png" alt="ParcelUp logo" width={32} height={32} unoptimized className="h-7 w-7 object-contain sm:h-8 sm:w-8" />
+            <Image src="/parcelup1.webp" alt="ParcelUp logo" width={32} height={32} unoptimized className="h-7 w-7 object-contain sm:h-8 sm:w-8" />
             <span className="whitespace-nowrap font-bold text-white/90">ParcelUp</span>
           </a>
         </div>

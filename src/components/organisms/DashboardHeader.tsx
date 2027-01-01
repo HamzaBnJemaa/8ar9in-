@@ -20,7 +20,7 @@ export function DashboardHeader({
   totalCities,
 }: DashboardHeaderProps) {
   const { locale, t } = useLanguage();
-  const localizedDate = new Intl.DateTimeFormat(locale === "ar" ? "ar-TN" : "fr-FR", {
+  const localizedDate = new Intl.DateTimeFormat(locale === "ar" ? "ar-TN-u-nu-latn" : "fr-FR", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -66,7 +66,7 @@ export function DashboardHeader({
           </span>
           {tailText && (
             <span className="text-white">
-              {locale === "ar" ? tailText : ` ${tailText}`}
+              {` ${tailText}`}
             </span>
           )}
         </h1>

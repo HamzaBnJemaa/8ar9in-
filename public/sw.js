@@ -1,5 +1,5 @@
-const CACHE_NAME = "8ar9in-v1";
-const PRECACHE = ["/", "/manifest.json", "/8ar9in.png"];
+const CACHE_NAME = "8ar9in-v2";
+const PRECACHE = ["/", "/manifest.json", "/8ar9in.webp", "/8ar9in.png", "/tunisie.webp"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -24,13 +24,18 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  // Never cache external APIs (Supabase / Open-Meteo).
   if (url.origin !== self.location.origin) return;
+
+  const isStaticAsset =
+    url.pathname.endsWith(".png") ||
+    url.pathname.endsWith(".webp") ||
+    url.pathname === "/manifest.json" ||
+    url.pathname.startsWith("/_next/static/");
 
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response.ok && (url.pathname.endsWith(".png") || url.pathname === "/manifest.json" || url.pathname.startsWith("/_next/static/"))) {
+        if (response.ok && isStaticAsset) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
         }

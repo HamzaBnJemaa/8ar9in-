@@ -148,7 +148,12 @@ export function RegionTemplate({ region }: { region: Region }) {
         ) : (
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {visibleCities.map((city) => (
-              <CityCard key={city.slug} city={city} />
+              <CityCard
+                key={city.slug}
+                city={city}
+                summary={summaries[city.slug]}
+                skipFetch
+              />
             ))}
           </div>
         )}

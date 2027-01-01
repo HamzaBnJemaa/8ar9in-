@@ -128,7 +128,7 @@ export function ShareCityButtons({ city, stats }: { city: City; stats: CityStats
 
     ctx.fillStyle = "#64748b";
     ctx.font = "500 20px system-ui, -apple-system, sans-serif";
-    ctx.fillText(new Date().toLocaleString(locale === "ar" ? "ar-TN" : "fr-FR"), 68, 498);
+    ctx.fillText(new Date().toLocaleString(locale === "ar" ? "ar-TN-u-nu-latn" : "fr-FR"), 68, 498);
 
     const link = document.createElement("a");
     link.download = `8ar9in-${city.slug}.png`;

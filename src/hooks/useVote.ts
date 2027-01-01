@@ -4,16 +4,20 @@ import { useCallback, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { PollCategory } from "@/types";
 
-// A report can't be changed for the first hour after it's submitted —
-// after that, tapping a different option updates the same report (and
-// refreshes its 24h clock) instead of creating a second one. If nobody
-// touches it, it simply ages out of the 24h read window on its own.
 const EDIT_COOLDOWN_MS = 60 * 60 * 1000;
 
 interface StoredVote {
   id: string;
   value: string;
   ts: number;
+  token?: string;
+}
+
+function generateToken(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `${crypto.randomUUID()}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 }
 
 function storageKey(citySlug: string, category: PollCategory) {
@@ -31,7 +35,6 @@ export function getMyVote(citySlug: string, category: PollCategory): StoredVote 
   }
 }
 
-/** Milliseconds until the user's existing report for this city+category can be edited. 0 if there's no report yet, or it's already editable. */
 export function msUntilEditable(citySlug: string, category: PollCategory): number {
   const mine = getMyVote(citySlug, category);
   if (!mine) return 0;
@@ -56,39 +59,69 @@ export function useVote() {
     setError(null);
 
     if (mine) {
-      // Past the cooldown — update the existing report rather than
-      // creating a second row for the same person.
-      const { error: updateError } = await supabase
-        .from("votes")
-        .update({ value, created_at: new Date().toISOString() })
-        .eq("id", mine.id);
+      let updated = false;
+
+      if (mine.token) {
+        const { data: rpcOk, error: rpcError } = await supabase.rpc("update_my_vote", {
+          vote_id: mine.id,
+          new_value: value,
+          token: mine.token,
+        });
+        if (!rpcError && rpcOk === true) {
+          updated = true;
+        }
+      }
+
+      // Fallback for older rows without edit_token or before RPC migration.
+      if (!updated) {
+        const { error: updateError } = await supabase
+          .from("votes")
+          .update({ value, created_at: new Date().toISOString() })
+          .eq("id", mine.id);
+        if (!updateError) {
+          updated = true;
+        }
+      }
 
       setSubmitting(false);
-      if (updateError) {
+      if (!updated) {
         setError({ key: "voteError" });
         return false;
       }
+
       window.localStorage.setItem(
         storageKey(citySlug, category),
-        JSON.stringify({ id: mine.id, value, ts: Date.now() } satisfies StoredVote)
+        JSON.stringify({ id: mine.id, value, ts: Date.now(), token: mine.token } satisfies StoredVote)
       );
       return true;
     }
 
-    const { data, error: insertError } = await supabase
+    const token = generateToken();
+    let insertResult = await supabase
       .from("votes")
-      .insert({ city_slug: citySlug, category, value })
+      .insert({ city_slug: citySlug, category, value, edit_token: token })
       .select("id")
       .single();
 
+    // Graceful fallback if edit_token column has not been added yet.
+    let storedToken: string | undefined = token;
+    if (insertResult.error) {
+      storedToken = undefined;
+      insertResult = await supabase
+        .from("votes")
+        .insert({ city_slug: citySlug, category, value })
+        .select("id")
+        .single();
+    }
+
     setSubmitting(false);
-    if (insertError || !data) {
+    if (insertResult.error || !insertResult.data) {
       setError({ key: "voteError" });
       return false;
     }
     window.localStorage.setItem(
       storageKey(citySlug, category),
-      JSON.stringify({ id: data.id, value, ts: Date.now() } satisfies StoredVote)
+      JSON.stringify({ id: insertResult.data.id, value, ts: Date.now(), token: storedToken } satisfies StoredVote)
     );
     return true;
   }, []);

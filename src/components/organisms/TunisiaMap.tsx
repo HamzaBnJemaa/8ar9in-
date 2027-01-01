@@ -10,7 +10,6 @@ import {
   TUNISIA_MAP_WIDTH,
   TUNISIA_REGION_CENTROIDS,
   TUNISIA_REGION_SHAPES,
-  TUNISIA_SHARED_ARIANA_MANOUBA_PATH,
 } from "@/lib/tunisiaPaths";
 import { getCityBySlug } from "@/lib/cities";
 import { useLanguage } from "@/lib/i18n";
@@ -100,19 +99,6 @@ export function TunisiaMap({
     };
   }
 
-  function worstSharedSlug(): string {
-    const rank = (slug: string) => {
-      const worst = regionSummaries[slug]?.worstFlood;
-      if (worst === "danger") return 3;
-      if (worst === "caution") return 2;
-      if (worst === "safe") return 1;
-      return 0;
-    };
-    return rank("ariana") >= rank("manouba") ? "ariana" : "manouba";
-  }
-
-  const sharedActive = activeSlug === "ariana" || activeSlug === "manouba";
-  const sharedStatus = statusStyle(worstSharedSlug());
   const activeStyle = statusStyle(activeSlug);
 
   return (
@@ -160,7 +146,7 @@ export function TunisiaMap({
             aria-label={t("mapTitle")}
           >
             <image
-              href="/tunisie.png"
+              href="/tunisie.webp"
               x="0"
               y="0"
               width={TUNISIA_MAP_WIDTH}
@@ -168,17 +154,7 @@ export function TunisiaMap({
               preserveAspectRatio="none"
             />
 
-            {/* Shared Ariana / Manouba region highlight */}
-            <path
-              d={TUNISIA_SHARED_ARIANA_MANOUBA_PATH}
-              fill={sharedActive ? sharedStatus.hoverTint : sharedStatus.tint}
-              stroke={sharedActive ? sharedStatus.stroke : "transparent"}
-              strokeWidth={sharedActive ? 4.5 : 0}
-              strokeLinejoin="round"
-              className="pointer-events-none transition-all duration-200"
-            />
-
-            {/* Exact clickable polygons */}
+            {/* Exact clickable polygons (all 24 governorates) */}
             {Object.entries(TUNISIA_REGION_SHAPES).map(([slug, d]) => {
               const region = regions.find((r) => r.slug === slug);
               if (!region) return null;

@@ -11,7 +11,6 @@ import { LiveAlertsStrip } from "@/components/organisms/LiveAlertsStrip";
 import { TunisiaMap } from "@/components/organisms/TunisiaMap";
 import { EmergencyBar } from "@/components/organisms/EmergencyBar";
 import { CityRequestModal } from "@/components/organisms/CityRequestModal";
-import { useOverallStats } from "@/hooks/useOverallStats";
 import { useLiveOverview } from "@/hooks/useLiveOverview";
 import { useFavorites } from "@/hooks/useFavorites";
 import { CityCard } from "@/components/molecules/CityCard";
@@ -27,8 +26,8 @@ export function DashboardTemplate() {
   const [geoNotice, setGeoNotice] = useState<string | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);
 
-  const { citiesReporting } = useOverallStats();
   const { summaries, regionSummaries, alerts } = useLiveOverview();
+  const citiesReporting = useMemo(() => Object.keys(summaries).length, [summaries]);
   const { favorites } = useFavorites();
   const { locale, t } = useLanguage();
 
@@ -143,7 +142,12 @@ export function DashboardTemplate() {
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {filteredCities.map((city) => (
-                  <CityCard key={city.slug} city={city} />
+                  <CityCard
+                    key={city.slug}
+                    city={city}
+                    summary={summaries[city.slug]}
+                    skipFetch
+                  />
                 ))}
               </div>
             )}
@@ -160,7 +164,12 @@ export function DashboardTemplate() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                   {pinnedCities.map((city) => (
-                    <CityCard key={city.slug} city={city} />
+                    <CityCard
+                      key={city.slug}
+                      city={city}
+                      summary={summaries[city.slug]}
+                      skipFetch
+                    />
                   ))}
                 </div>
               </section>
@@ -184,7 +193,7 @@ export function DashboardTemplate() {
                 </div>
                 <span className="shrink-0 whitespace-nowrap font-body text-[11px] font-medium text-storm-mist/80">{t("governorateCount", { count: REGIONS.length })}</span>
               </div>
-              <GovernorateGrid regions={REGIONS} />
+              <GovernorateGrid regions={REGIONS} regionSummaries={regionSummaries} />
             </section>
           </>
         )}

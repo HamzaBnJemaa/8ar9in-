@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { City } from "@/types";
+import { City, CityLiveSummary } from "@/types";
 import { useCityStats } from "@/hooks/useCityStats";
 import { useFavorites } from "@/hooks/useFavorites";
 import { FLOOD_OPTIONS, RAIN_OPTIONS, ELECTRICITY_OPTIONS, WATER_OPTIONS, toneToClasses } from "@/lib/categories";
@@ -45,29 +45,53 @@ function StatusTile({
   );
 }
 
-export function CityCard({ city }: { city: City }) {
-  const { stats } = useCityStats(city.slug);
+export function CityCard({
+  city,
+  summary,
+  skipFetch = false,
+}: {
+  city: City;
+  summary?: CityLiveSummary | null;
+  skipFetch?: boolean;
+}) {
+  const { stats } = useCityStats(skipFetch ? null : city.slug);
   const { isFavorite, toggleFavorite } = useFavorites();
   const { locale, t } = useLanguage();
   const pinned = isFavorite(city.slug);
 
-  const rainOption = RAIN_OPTIONS.find((option) => option.value === stats?.rain.leading);
-  const floodOption = FLOOD_OPTIONS.find((option) => option.value === stats?.flood.leading);
-  const electricityOption = ELECTRICITY_OPTIONS.find((option) => option.value === stats?.electricity.leading);
-  const waterOption = WATER_OPTIONS.find((option) => option.value === stats?.water.leading);
-  const lastVoteAt = [
-    stats?.rain.lastVoteAt,
-    stats?.flood.lastVoteAt,
-    stats?.electricity.lastVoteAt,
-    stats?.water.lastVoteAt,
-  ].reduce<string | null>((latest, current) => {
-    if (!current) return latest;
-    return !latest || new Date(current).getTime() > new Date(latest).getTime() ? current : latest;
-  }, null);
-  const totalReports = stats
-    ? stats.rain.total + stats.flood.total + stats.electricity.total + stats.water.total
-    : 0;
-  const floodColors = stats?.flood.hasRecentData && floodOption ? toneToClasses(floodOption.tone) : null;
+  const rainLeading = skipFetch ? summary?.rainLeading ?? null : stats?.rain.hasRecentData ? stats.rain.leading : null;
+  const floodLeading = skipFetch ? summary?.floodLeading ?? null : stats?.flood.hasRecentData ? stats.flood.leading : null;
+  const electricityLeading = skipFetch
+    ? summary?.electricityLeading ?? null
+    : stats?.electricity.hasRecentData
+      ? stats.electricity.leading
+      : null;
+  const waterLeading = skipFetch ? summary?.waterLeading ?? null : stats?.water.hasRecentData ? stats.water.leading : null;
+
+  const rainOption = RAIN_OPTIONS.find((option) => option.value === rainLeading);
+  const floodOption = FLOOD_OPTIONS.find((option) => option.value === floodLeading);
+  const electricityOption = ELECTRICITY_OPTIONS.find((option) => option.value === electricityLeading);
+  const waterOption = WATER_OPTIONS.find((option) => option.value === waterLeading);
+
+  const lastVoteAt = skipFetch
+    ? summary?.lastVoteAt ?? null
+    : [
+        stats?.rain.lastVoteAt,
+        stats?.flood.lastVoteAt,
+        stats?.electricity.lastVoteAt,
+        stats?.water.lastVoteAt,
+      ].reduce<string | null>((latest, current) => {
+        if (!current) return latest;
+        return !latest || new Date(current).getTime() > new Date(latest).getTime() ? current : latest;
+      }, null);
+
+  const totalReports = skipFetch
+    ? summary?.totalVotes ?? 0
+    : stats
+      ? stats.rain.total + stats.flood.total + stats.electricity.total + stats.water.total
+      : 0;
+
+  const floodColors = floodOption ? toneToClasses(floodOption.tone) : null;
   const rainCopy = rainOption ? optionCopy(rainOption.value, rainOption.label, rainOption.sublabel, locale) : null;
   const floodCopy = floodOption ? optionCopy(floodOption.value, floodOption.label, floodOption.sublabel, locale) : null;
   const electricityCopy = electricityOption ? optionCopy(electricityOption.value, electricityOption.label, electricityOption.sublabel, locale) : null;
@@ -115,10 +139,10 @@ export function CityCard({ city }: { city: City }) {
           {localizePlaceName(city.name, locale)}
         </h3>
         <dl className="mt-auto grid grid-cols-2 gap-2">
-          <StatusTile label={t("rainStatus")} value={stats?.rain.hasRecentData ? rainCopy?.label ?? null : null} tone={rainOption?.tone} noData={t("noData")} />
-          <StatusTile label={t("floodStatus")} value={stats?.flood.hasRecentData ? floodCopy?.label ?? null : null} tone={floodOption?.tone} noData={t("noData")} />
-          <StatusTile label={t("powerStatus")} value={stats?.electricity.hasRecentData ? electricityCopy?.label ?? null : null} tone={electricityOption?.tone} noData={t("noData")} />
-          <StatusTile label={t("waterStatus")} value={stats?.water.hasRecentData ? waterCopy?.label ?? null : null} tone={waterOption?.tone} noData={t("noData")} />
+          <StatusTile label={t("rainStatus")} value={rainCopy?.label ?? null} tone={rainOption?.tone} noData={t("noData")} />
+          <StatusTile label={t("floodStatus")} value={floodCopy?.label ?? null} tone={floodOption?.tone} noData={t("noData")} />
+          <StatusTile label={t("powerStatus")} value={electricityCopy?.label ?? null} tone={electricityOption?.tone} noData={t("noData")} />
+          <StatusTile label={t("waterStatus")} value={waterCopy?.label ?? null} tone={waterOption?.tone} noData={t("noData")} />
         </dl>
       </div>
 
@@ -136,7 +160,7 @@ export function CityCard({ city }: { city: City }) {
             floodColors ? floodColors.text : "text-storm-mist"
           }`}
         >
-          {stats?.flood.hasRecentData && floodCopy ? floodCopy.label : t("noFloodData")}
+          {floodCopy ? floodCopy.label : t("noFloodData")}
         </span>
       </div>
     </Link>
