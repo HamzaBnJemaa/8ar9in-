@@ -18,9 +18,8 @@ atomic component structure.
 
 1. **Create a Supabase project** (free tier is enough) at supabase.com.
 2. Open the SQL editor and run everything in `supabase/schema.sql` — it's
-   idempotent, safe to run even if the table already exists. Creates the
-   `votes` table, RLS policies (anonymous insert/read/update), and a
-   `votes_last_24h` view.
+  idempotent, safe to run even if the tables already exist. Creates the
+  `votes` and `city_reports` tables, RLS policies, and a `votes_last_24h` view.
 3. Copy `.env.local.example` to `.env.local` and fill in your project's URL
    and **publishable** key (Project Settings → API — use the Publishable
    key, never the Secret key, in this client-facing env var).
@@ -49,6 +48,11 @@ Open http://localhost:3000.
   votes (`leading` in `VoteCounts`).
 - `useCityStats.ts` subscribes to Supabase Realtime, so percentages move
   live for anyone with that city page open when someone else reports.
+- Each city page also has a free-text info feed. Messages are shared with
+  everyone, update live, and are only readable for 24 hours after posting;
+  expired entries are hidden even if a page stays open. The SQL schema grants
+  anonymous users read/insert access, so rerun `supabase/schema.sql` in your
+  Supabase SQL editor to enable this feature.
 
 ## Browsing
 

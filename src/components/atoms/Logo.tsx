@@ -9,7 +9,7 @@ export function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
         <DropletIcon className={iconSize} />
       </span>
       <span className={`font-display font-black tracking-tight text-white ${textSize}`}>
-        8ar9in
+        8ar9in?
       </span>
     </div>
   );

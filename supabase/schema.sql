@@ -85,3 +85,42 @@ $$ language sql security definer;
 
 -- Optional, if pg_cron is enabled on your project:
 -- select cron.schedule('purge-old-votes', '0 3 * * *', 'select public.purge_old_votes();');
+
+-- Free-text updates shared on each city's page. They remain visible for
+-- 24 hours; expired rows are hidden by RLS even if the client is modified.
+create table if not exists public.city_reports (
+  id uuid primary key default gen_random_uuid(),
+  city_slug text not null,
+  message text not null check (char_length(btrim(message)) between 1 and 500),
+  created_at timestamptz not null default now(),
+  check (char_length(city_slug) between 2 and 100)
+);
+
+create index if not exists city_reports_city_created_idx
+  on public.city_reports (city_slug, created_at desc);
+
+alter table public.city_reports enable row level security;
+
+drop policy if exists "anyone can read recent city reports" on public.city_reports;
+create policy "anyone can read recent city reports"
+  on public.city_reports for select
+  using (created_at > now() - interval '24 hours');
+
+drop policy if exists "anyone can post city reports" on public.city_reports;
+create policy "anyone can post city reports"
+  on public.city_reports for insert
+  with check (
+    char_length(city_slug) between 2 and 100
+    and char_length(btrim(message)) between 1 and 500
+  );
+
+grant select, insert on public.city_reports to anon, authenticated;
+
+-- Optional cleanup: visibility expires after 24h regardless; remove older
+-- stored rows periodically if desired (e.g. via Supabase pg_cron).
+create or replace function public.purge_old_city_reports() returns void as $$
+  delete from public.city_reports where created_at < now() - interval '7 days';
+$$ language sql security definer;
+
+-- Optional, if pg_cron is enabled:
+-- select cron.schedule('purge-old-city-reports', '30 3 * * *', 'select public.purge_old_city_reports();');

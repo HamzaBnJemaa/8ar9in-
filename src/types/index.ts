@@ -60,3 +60,10 @@ export interface VoteRow {
   value: string;
   created_at: string;
 }
+
+export interface CityReport {
+  id: string;
+  city_slug: string;
+  message: string;
+  created_at: string;
+}

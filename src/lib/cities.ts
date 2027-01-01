@@ -13,7 +13,7 @@ import { City, Region } from "@/types";
 const RAW: Record<string, string[]> = {
   "Tunis": [
     "Tunis Ville", "Le Bardo", "El Kram", "La Goulette", "Carthage",
-    "Sidi Bou Said", "La Marsa", "Sidi Hassine", "El Menzah", "Lac",
+    "Sidi Bou Said", "La Marsa", "Ain Zaghouan", "Sidi Hassine", "El Menzah", "Lac",
     "Bab Bhar", "Bab Souika", "Bouhaira", "El Khadra", "El Ouardia", "El Tahrir", "Ezzouhour", "Hrairia", "Jebel Jelloud", "Kabaria", "Medina", "Omrane", "Omrane Supérieur", "Sidi El Béchir", "Sijoumi",
   ],
   "Ariana": [

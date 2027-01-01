@@ -9,6 +9,7 @@ import { ArrowLeftIcon, DropletIcon, WaveIcon, BoltIcon, TapIcon, PinIcon } from
 import { CATEGORY_META } from "@/lib/categories";
 import { Badge } from "@/components/atoms/Badge";
 import { Footer } from "@/components/atoms/Footer";
+import { CityReportPanel } from "@/components/organisms/CityReportPanel";
 
 export function CityDetailTemplate({ city }: { city: City }) {
   const { stats, refetch } = useCityStats(city.slug);
@@ -54,6 +55,8 @@ export function CityDetailTemplate({ city }: { city: City }) {
           Appuyez sur ce qui correspond à ce que vous voyez en ce moment. Un signalement compte
           pendant 24h, puis expire — vous pouvez le modifier après 1h si la situation change.
         </p>
+
+        <CityReportPanel citySlug={city.slug} cityName={city.name} />
 
         <VotePanel
           icon={<WaveIcon className="h-5 w-5" />}

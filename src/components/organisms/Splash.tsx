@@ -101,7 +101,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
             <feColorMatrix
               in="blur"
               mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 100 -7"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -15"
               result="fluid"
             ></feColorMatrix>
             <feComposite in="SourceGraphic" in2="fluid" operator="atop"></feComposite>
@@ -115,6 +115,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
 
       <style jsx>{`
         .splash-loader {
+          --loader-tint: rgba(151, 214, 236, 1);
           width: min(72vw, 200px);
           max-width: 200px;
           aspect-ratio: 1;
@@ -137,9 +138,9 @@ export function Splash({ onDone }: { onDone: () => void }) {
         }
 
         .joint {
-          fill: rgba(135, 210, 235, 0.9);
-          stroke: rgba(187, 234, 255, 0.85);
-          stroke-width: 4px;
+          fill: var(--loader-tint);
+          stroke: var(--loader-tint);
+          stroke-width: 0;
         }
 
         #mir {
