@@ -29,12 +29,12 @@ export function DashboardHeader({
   const tailText = t("heroTitleTail").replace(/ \?/g, "\u00A0?");
 
   return (
-    <header className="relative overflow-hidden px-5 pb-9 pt-7 sm:px-8 sm:pb-11 sm:pt-9">
+    <header className="relative overflow-hidden px-4 pb-7 pt-5 sm:px-8 sm:pb-11 sm:pt-9">
       <RainOverlay intensity="light" className="opacity-35" />
 
       <div className="relative mx-auto max-w-5xl xl:max-w-7xl">
         {/* Top bar */}
-        <div className="mb-8 flex items-center justify-between gap-4 sm:mb-12">
+        <div className="mb-6 flex items-center justify-between gap-2.5 sm:mb-12 sm:gap-4">
           <Logo size="lg" />
           <div className="flex shrink-0 items-center gap-2.5">
             <LanguageSwitcher />
@@ -45,9 +45,9 @@ export function DashboardHeader({
         </div>
 
         {/* Eyebrow */}
-        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:mb-4 sm:gap-y-2">
           <p
-            className={`font-body font-bold leading-none text-electric-soft ${
+            className={`font-body font-bold leading-snug text-electric-soft ${
               locale === "ar" ? "text-[11px]" : "text-[10px] uppercase sm:text-[11px]"
             }`}
           >
@@ -59,7 +59,7 @@ export function DashboardHeader({
         </div>
 
         {/* Headline */}
-        <h1 className="font-display text-[2.1rem] font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem]">
+        <h1 className="font-display text-[1.75rem] font-black leading-[1.12] tracking-tight text-white min-[380px]:text-[2rem] sm:text-5xl lg:text-[3.35rem] xl:text-[3.85rem]">
           <span>{t("heroTitleLead")} </span>
           <span className="text-electric">
             {t("heroTitleAccent")}
@@ -71,42 +71,43 @@ export function DashboardHeader({
           )}
         </h1>
 
-        <p className="mb-7 mt-4 max-w-3xl font-body text-sm leading-relaxed text-storm-mist sm:mb-8 sm:text-[15px] lg:text-base">
+        <p className="mb-6 mt-3 max-w-3xl font-body text-[13px] leading-relaxed text-storm-mist sm:mb-8 sm:mt-4 sm:text-[15px] lg:text-base">
           {t("heroDescription")}
         </p>
 
         {/* Search + inline summary stats aligned with grid width */}
-        <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch">
+        <div className="grid gap-3 sm:gap-3.5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch">
           <SearchBar value={query} onChange={onQueryChange} />
 
-          <div className="grid grid-cols-2 gap-3 lg:w-[400px] xl:w-[440px]">
-            <div className="group flex flex-col justify-start rounded-2xl border border-white/[0.11] bg-storm-surface/65 px-4 py-3.5 backdrop-blur-md transition duration-200 hover:border-electric/35 sm:px-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:w-[400px] xl:w-[440px]">
+            <div className="group flex flex-col justify-between rounded-2xl border border-white/[0.11] bg-storm-surface/65 px-3.5 py-3 backdrop-blur-md transition duration-200 hover:border-electric/35 sm:px-5 sm:py-3.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-2xl font-black leading-none tabular-nums text-white sm:text-[26px]">
+                <p className="font-display text-xl font-black leading-none tabular-nums text-white min-[380px]:text-2xl sm:text-[26px]">
                   {citiesReporting}
                 </p>
-                <span
-                  className={`flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full ${
-                    citiesReporting > 0
-                      ? "bg-safe"
-                      : "bg-storm-fog/70"
-                  }`}
-                  aria-hidden="true"
-                />
+                <span aria-hidden="true" className="shrink-0">
+                  <CityIcon
+                    className={`h-4 w-4 ${
+                      citiesReporting > 0 ? "text-safe" : "text-safe/50"
+                    }`}
+                  />
+                </span>
               </div>
-              <p className="mt-2 font-body text-[11px] font-medium leading-snug text-storm-mist">
+              <p className="mt-1.5 font-body text-[10.5px] font-medium leading-snug text-storm-mist sm:mt-2 sm:text-[11px]">
                 {t("citiesToday")}
               </p>
             </div>
 
-            <div className="group flex flex-col justify-start rounded-2xl border border-white/[0.11] bg-storm-surface/65 px-4 py-3.5 backdrop-blur-md transition duration-200 hover:border-electric/35 sm:px-5">
+            <div className="group flex flex-col justify-between rounded-2xl border border-white/[0.11] bg-storm-surface/65 px-3.5 py-3 backdrop-blur-md transition duration-200 hover:border-electric/35 sm:px-5 sm:py-3.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-2xl font-black leading-none tabular-nums text-white sm:text-[26px]">
+                <p className="font-display text-xl font-black leading-none tabular-nums text-white min-[380px]:text-2xl sm:text-[26px]">
                   {totalCities}
                 </p>
-                <CityIcon className="h-4 w-4 shrink-0 text-electric-soft/80" />
+                <span aria-hidden="true" className="shrink-0">
+                  <CityIcon className="h-4 w-4 text-electric-soft/80" />
+                </span>
               </div>
-              <p className="mt-2 font-body text-[11px] font-medium leading-snug text-storm-mist">
+              <p className="mt-1.5 font-body text-[10.5px] font-medium leading-snug text-storm-mist sm:mt-2 sm:text-[11px]">
                 {t("trackedPlaces")}
               </p>
             </div>

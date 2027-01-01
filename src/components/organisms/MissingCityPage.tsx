@@ -8,10 +8,10 @@ import { localizePlaceName } from "@/lib/placeNames";
 export function MissingCityPage({ suggestions }: { suggestions: City[] }) {
   const { locale, t } = useLanguage();
   return (
-    <div className="grid min-h-screen place-items-center bg-storm-gradient px-6 py-10 text-center">
+    <div className="grid min-h-screen place-items-center bg-storm-gradient px-4 py-8 text-center sm:px-6 sm:py-10">
       <div className="w-full max-w-lg">
         <div className="mb-6 flex justify-end"><LanguageSwitcher /></div>
-        <h1 className="mb-2 font-display text-3xl font-black text-white">{t("notFoundTitle")}</h1>
+        <h1 className="mb-2 font-display text-2xl font-black text-white sm:text-3xl">{t("notFoundTitle")}</h1>
         <p className="mb-6 font-body text-sm text-storm-mist">{t("notFoundSuggestion")}</p>
         <div className="mb-6 grid gap-2 sm:grid-cols-2">
           {suggestions.map((city) => (

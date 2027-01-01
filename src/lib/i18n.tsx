@@ -271,7 +271,7 @@ export function LanguageSwitcher() {
           type="button"
           aria-pressed={locale === item}
           onClick={() => setLocale(item)}
-          className={`rounded-full px-3 py-1.5 font-body text-[11px] font-bold leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${
+          className={`rounded-full px-2.5 py-1.5 font-body text-[11px] font-bold leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric sm:px-3 ${
             locale === item
               ? "border border-electric/30 bg-electric/15 text-electric-soft"
               : "border border-transparent text-storm-mist hover:text-white"

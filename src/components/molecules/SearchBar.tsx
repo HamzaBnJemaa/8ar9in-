@@ -25,16 +25,18 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
         dir={isRtl ? "rtl" : "ltr"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        type="text"
+        type="search"
+        enterKeyHint="search"
+        autoComplete="off"
         placeholder={t("searchPlaceholder")}
-        className={`h-full min-h-[58px] w-full rounded-2xl border border-white/[0.13] bg-storm-surface/65 py-3.5 text-start font-body text-[13px] text-white outline-none backdrop-blur-md transition duration-200 placeholder:text-storm-mist/65 hover:border-white/[0.24] focus:border-electric/70 focus:bg-storm-surface/80 sm:min-h-[60px] sm:py-4 sm:text-[15px] ${
+        className={`h-full min-h-[52px] w-full rounded-2xl border border-white/[0.13] bg-storm-surface/65 py-3 text-start font-body text-base text-white outline-none backdrop-blur-md transition duration-200 placeholder:text-[13px] placeholder:text-storm-mist/65 hover:border-white/[0.24] focus:border-electric/70 focus:bg-storm-surface/80 sm:min-h-[60px] sm:py-4 sm:text-[15px] sm:placeholder:text-[15px] ${
           isRtl
             ? hasValue
-              ? "pl-11 pr-11 sm:pr-14"
-              : "pl-3 pr-11 sm:pl-5 sm:pr-14"
+              ? "pl-11 pr-10 sm:pr-14"
+              : "pl-3.5 pr-10 sm:pl-5 sm:pr-14"
             : hasValue
-              ? "pl-11 pr-11 sm:pl-14"
-              : "pl-11 pr-3 sm:pl-14 sm:pr-5"
+              ? "pl-10 pr-11 sm:pl-14"
+              : "pl-10 pr-3.5 sm:pl-14 sm:pr-5"
         }`}
       />
       {hasValue && (

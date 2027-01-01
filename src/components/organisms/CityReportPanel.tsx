@@ -77,7 +77,7 @@ export function CityReportPanel({ citySlug, cityName }: { citySlug: string; city
               maxLength={MAX_REPORT_LENGTH}
               rows={3}
               placeholder={t("reportPlaceholder")}
-              className="min-h-[96px] w-full resize-none rounded-2xl border border-white/[0.1] bg-storm-bg/65 px-3.5 py-3 font-body text-sm leading-relaxed text-white outline-none transition placeholder:text-storm-fog focus:border-electric focus:ring-2 focus:ring-electric/20 sm:px-4 xl:min-h-[120px]"
+              className="min-h-[96px] w-full resize-none rounded-2xl border border-white/[0.1] bg-storm-bg/65 px-3.5 py-3 font-body text-base leading-relaxed text-white outline-none transition placeholder:text-sm placeholder:text-storm-fog focus:border-electric focus:ring-2 focus:ring-electric/20 sm:px-4 sm:text-sm xl:min-h-[120px]"
             />
             <div className="mt-2.5 flex items-center justify-between gap-3">
               <span className={`font-body text-[11px] tabular-nums transition-colors ${counterTone}`}>

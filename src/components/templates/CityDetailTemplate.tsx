@@ -64,7 +64,7 @@ export function CityDetailTemplate({ city }: { city: City }) {
                 <PinIcon className="h-3.5 w-3.5" />
                 <span>{localizePlaceName(city.region, locale)}</span>
               </Link>
-              <h1 className="font-display text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
+              <h1 className="break-words font-display text-2xl font-black tracking-tight text-white min-[380px]:text-3xl sm:text-4xl lg:text-5xl">
                 {localizePlaceName(city.name, locale)}
               </h1>
             </div>

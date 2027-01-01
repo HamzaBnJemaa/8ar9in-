@@ -40,25 +40,25 @@ export function DashboardTemplate() {
         totalCities={totalCities}
       />
 
-      <main className="relative mx-auto max-w-5xl px-5 pt-7 sm:px-8 sm:pt-8 xl:max-w-7xl">
+      <main className="relative mx-auto max-w-5xl px-4 pt-6 sm:px-8 sm:pt-8 xl:max-w-7xl">
         {isSearching ? (
           <>
-            <div className="mb-5 flex items-end justify-between gap-3">
+            <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">
               <div>
                 <p className="font-body text-[10px] font-bold uppercase tracking-[0.16em] text-electric">{t("searchHeading")}</p>
-                <p className="mt-1 font-display text-lg font-bold text-white">
+                <p className="mt-1 font-display text-base font-bold text-white sm:text-lg">
                   {filteredCities.length} {t(filteredCities.length === 1 ? "resultOne" : "resultMany")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="rounded-full border border-white/10 px-3 py-1.5 font-body text-[11px] font-semibold text-storm-mist transition hover:border-electric/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+                className="min-h-[34px] rounded-full border border-white/10 px-3.5 py-1.5 font-body text-[11px] font-semibold text-storm-mist transition hover:border-electric/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
               >
                 {t("clear")}
               </button>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {filteredCities.map((city) => (
                 <CityCard key={city.slug} city={city} />
               ))}
@@ -66,10 +66,10 @@ export function DashboardTemplate() {
           </>
         ) : (
           <>
-            <div className="mb-5 flex items-end justify-between gap-3">
-              <div>
+            <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">
+              <div className="min-w-0">
                 <p className="font-body text-[10px] font-bold uppercase tracking-[0.16em] text-electric">{t("exploreTunisia")}</p>
-                <h2 className="mt-1 font-display text-lg font-bold text-white sm:text-xl">
+                <h2 className="mt-1 font-display text-base font-bold leading-snug text-white sm:text-xl">
                   {t("chooseGovernorate")}
                 </h2>
               </div>

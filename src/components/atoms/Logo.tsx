@@ -5,18 +5,18 @@ export function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const { locale } = useLanguage();
   const textSize =
     size === "lg"
-      ? "text-[2.15rem] sm:text-5xl"
+      ? "text-[1.65rem] min-[380px]:text-[2rem] sm:text-5xl"
       : size === "sm"
-        ? "text-2xl"
-        : "text-3xl sm:text-[2.1rem]";
+        ? "text-xl sm:text-2xl"
+        : "text-2xl sm:text-[2.1rem]";
   const markSize =
     size === "lg"
-      ? "h-11 w-9 sm:h-14 sm:w-11"
+      ? "h-9 w-7 min-[380px]:h-10 min-[380px]:w-8 sm:h-14 sm:w-11"
       : size === "sm"
-        ? "h-9 w-7"
-        : "h-11 w-9";
+        ? "h-8 w-6 sm:h-9 sm:w-7"
+        : "h-10 w-8 sm:h-11 sm:w-9";
   return (
-    <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
       <Image
         src="/8ar9in.png"
         alt=""
